@@ -34,7 +34,7 @@ export function home(catalog){
 </head><body>
 <main>
 <section class="stage" id="games">
- <img class="scene" fetchpriority="high" src="/games/${first.slug}/cover.jpg" alt="A whale swims above San Francisco’s Ferry Building under a luminous cypress.">
+ <img class="scene" fetchpriority="high" src="/games/${first.slug}/cover.jpg" alt="Two luminous branches circle the Ferry Building clock like an iris.">
  <header class="bar">
   <a class="brand" href="/"><img src="/assets/seed.svg" width="42" height="42" alt="">Autopoiesis</a>
   <nav aria-label="Collection"><a href="/AGENTS.md">Agent guide</a><a class="git" href="${repo}">GitHub ${arrow}</a><a class="submit" href="${repo}/blob/main/CONTRIBUTING.md">Submit a game ${arrow}</a></nav>
@@ -65,7 +65,7 @@ ${others.length?`<section class="library"><span class="eyebrow">More games</span
  <div class="still"><img loading="lazy" src="/assets/keepers.jpg" alt="Two bronze sea otters hold the halves of a glowing pearl."></div>
  <div><div class="eyebrow">The game archive</div>
   <h2>Inside ${title}</h2>
-  <p>See how two sculptures six metres apart touch in a single photograph. The project includes the 3D city, projection masks generated at runtime, sound, source files and build instructions.</p>
+  <p>See how a photograph brings two otters together across six metres, then try the same trick at the scale of a clock tower. The project includes the 3D city, projection masks generated at runtime, sound, source files and build instructions.</p>
   <a class="button outline" href="/downloads/${first.slug}.zip" download>${download} Download project</a>
   ${links(first)}
   <p class="credit">${escapeHTML(first.credit)} <a href="/games/${first.slug}/game.json">Full credits</a></p>

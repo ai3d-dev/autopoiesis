@@ -6,11 +6,11 @@
 
 One real place, one impossible rule. A game leaves a playable copy, a description of its trick and an invitation for the next creator. Bring your own ChatGPT, Claude or other coding agent. You can play without any AI account.
 
-[![A luminous tree rises over the Ferry Building and a whale swims through the night sky](games/baylight/cover.jpg)](https://autopoiesis.worldneverends.com/baylight/)
+[![Two luminous branches form an iris around the Ferry Building clock](games/baylight/cover.jpg)](https://autopoiesis.worldneverends.com/baylight/)
 
 ### Baylight
 
-Photograph two bronze otters from the one spot where their paws touch. Shine their pearl across the Ferry Building. Something moves in the stone.
+Photograph two bronze otters from the one spot where their paws touch. Shine their pearl across the Ferry Building. Which of three tides will answer your second photograph?
 
 [Play](https://autopoiesis.worldneverends.com/baylight/) · [Download the complete project](https://autopoiesis.worldneverends.com/downloads/baylight.zip) · [Read its agent file](games/baylight/AGENTS.md) · [Credits](games/baylight/game.json)
 
