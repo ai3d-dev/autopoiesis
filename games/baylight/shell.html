@@ -104,11 +104,22 @@
  <input id="callback" hidden maxlength="80" aria-label="One detail to bring back next turn" placeholder="Bring back… (optional)">
  <textarea readonly id="duetPrompt" rows="2" aria-label="Invitation to play a duet"></textarea>
  <div class="choices"><button class="gold" id="copyDuet" data-field="duetPrompt">Copy invitation</button><button id="treeReply">Play with the tree</button></div>
- <label for="reply">Paste your partner’s reply.</label>
- <textarea id="reply" rows="3" maxlength="1024" spellcheck="false" placeholder="Gift code and three lines of music, or just a gift code"></textarea>
+ <p id="chatStep"><b>In chat</b> · Answer your partner’s opening move there. They’ll send the music next.</p>
+ <label for="reply">Back in Baylight · Paste the music</label>
+ <textarea id="reply" rows="3" maxlength="1024" spellcheck="false" aria-describedby="chatStep" placeholder="Gift code and three lines of music"></textarea>
+ <div id="opening" role="status" hidden>
+  <b>It’s your turn in chat.</b>
+  Answer this challenge in the same chat. Then replace it here with the music your partner sends.
+ </div>
  <div id="replyError" role="alert"></div>
- <button id="playReply">Play reply</button>
- <p class="controls">A gift code works too. Play with the tree offline. Nothing is sent automatically.</p>
+ <button id="playReply">Play music</button>
+ <details id="musicHelp">
+  <summary>Already answered and still waiting for music?</summary>
+  <p>Copy this reminder into the same chat. Bring the lines starting with your gift code back here.</p>
+  <textarea readonly id="reminder" rows="3" aria-label="Request for playable music"></textarea>
+  <button id="copyReminder" data-field="reminder">Copy reminder</button>
+ </details>
+ <p class="controls">A gift code alone works too. Play with the tree offline. Nothing is sent automatically.</p>
  <details id="passSong" hidden>
   <summary>Pass on our duet</summary>
   <p>Share these four lines with a friend. After opening their lotus, they can paste them here to continue your story.</p>

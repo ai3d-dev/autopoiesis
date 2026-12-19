@@ -5,7 +5,7 @@ import {readFile} from 'node:fs/promises'
 import {PerspectiveCamera,Vector3} from 'three'
 import {makeKeepers} from './otter.js'
 import {makeBoughs,dialY} from './boughs.js'
-import {answer,offspring,parseReply,scoreText,tree} from './duet.js'
+import {answer,isOpening,offspring,parseReply,scoreText,tree} from './duet.js'
 
 const verse=[
  'MOON-01-122',
@@ -21,6 +21,14 @@ assert.equal(parseReply('MOON-01-122',decode).paths,tree)
 assert.equal(parseReply('MOON-01-122 ?3',decode).guess,2)
 assert.equal(parseReply('MOON-01-122?1',decode).guess,0)
 assert.equal(parsed.guess,null)
+const dare='A paper ferry sails out of the clock. What would you put aboard?'
+const fenced=music=>'Here is the music.\n\x60\x60\x60text\n'+music+'\n\x60\x60\x60\nEnjoy!'
+assert.ok(isOpening(dare))
+assert.ok(!isOpening(verse)&&!isOpening('FOG-44-888'))
+assert.deepEqual(parseReply(fenced(verse),decode),parsed)
+assert.deepEqual(parseReply('For the clock\n'+verse,decode),parsed)
+assert.equal(parseReply(fenced(verse)+'\n'+fenced(verse),decode),null)
+assert.equal(parseReply(fenced(verse.split('\n').slice(0,2).join('\n')),decode),null)
 assert.equal(parseReply('https://example.test/#gift=MOON-01-122',decode).gift,sample)
 for(const bad of [verse+'\nmore',verse.replace('+==','++x'),verse.replace('Dive','x'.repeat(30)),verse+'x'.repeat(1024),'MOON-01-122?4','x']){
  assert.equal(parseReply(bad,decode),null)
@@ -323,12 +331,23 @@ try{
   await click('playOn')
   const prompt=page.locator('#duetPrompt')
   assert.ok((await prompt.inputValue()).includes(code))
+  assert.match(await prompt.inputValue(),/Answer me here in chat.*wait for my answer/i)
+  await page.locator('#reply').fill(dare)
+  await page.locator('#opening').waitFor()
+  assert.match(await page.locator('#opening').innerText(),/same chat/)
+  assert.equal(await page.locator('#replyError').textContent(),'')
+  await click('musicHelp summary')
+  assert.ok((await page.locator('#reminder').inputValue()).includes(code))
+  assert.ok(!(await page.locator('#reminder').inputValue()).includes(dare))
+  await click('playReply')
+  assert.equal(await page.locator('#reply').inputValue(),'')
+  assert.ok(!await page.locator('#opening').isVisible())
   await page.locator('#reply').fill('MOON-99-111')
   await click('playReply')
   assert.ok(await page.locator('#replyError').innerText())
   await page.locator('#duetMode').selectOption({index:2})
   assert.match(await prompt.inputValue(),/Swap roles/)
-  await page.locator('#reply').fill(verse.replace('122','122?'+(touch?'3':'1')))
+  await page.locator('#reply').fill(fenced(verse.replace('122','122?'+(touch?'3':'1'))))
   await click('playReply')
   await phase('answer')
   const hit=async digit=>{

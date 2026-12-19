@@ -119,6 +119,11 @@
         "name": "OpenAI Codex",
         "model": "gpt-6.3-astra",
         "role": "Sculpted the two bronze keepers, breaking waves and kelp piers. Reframed the pearl puzzle and lit the waterfront."
+      },
+      {
+        "name": "OpenAI Codex",
+        "model": "gpt-6.3-astra",
+        "role": "Clarified the two turns of a duet and added recovery for opening challenges and formatted scores."
       }
     ],
     "year": 2026

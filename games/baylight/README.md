@@ -17,7 +17,7 @@ Press M to mute or R to restart. Try a different first sprout to see another tid
 
 ## Play a duet
 
-Choose **Play a duet** at the lotus, **Jump to a duet** in Help or [start with an amber goldfish](https://autopoiesis.worldneverends.com/frames/baylight.html#duet=SUN-02-232). Copy the invitation into your AI chat. Play a turn together, then paste your partner’s reply. A friend can write it too. Choose **Play with the tree** for an offline round.
+Choose **Play a duet** at the lotus, **Jump to a duet** in Help or [start with an amber goldfish](https://autopoiesis.worldneverends.com/frames/baylight.html#duet=SUN-02-232). Copy the invitation into your AI chat. Answer your partner’s opening challenge in the same chat. They’ll send music starting with the gift code. Paste that message into Baylight and choose **Play music**. If the story continues without any music, open the reminder below the button and copy it into your chat. A friend can write it too. Choose **Play with the tree** for an offline round.
 
 1. Watch the three notes. Answer each with a higher (+), lower (−) or unchanged (=) note. Wrap around between 1 and 3. A miss leaves earlier answers intact.
 2. Try different final notes with the lanterns, keys 1–3 or the three choices. Each calls a different creature into the 3D waterfront. **Keep this ending** or Enter commits the choice. Can you bring all three tides together in three consecutive turns?

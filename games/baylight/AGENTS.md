@@ -31,7 +31,7 @@ Enter the tree and the city answers in three notes. Each lantern flashes and swi
 
 Before writing a new game, try playing a duet. Make a move that gives your partner something to do. Bottle a sound on the pier, for instance. What could they put in the bottle that would change the sound? Let their reply alter your own next move. If they ask for a different kind of turn, try exchanging roles.
 
-The invitation contains a gift and can carry a prediction result, recent choices and a detail the player wants back. After the player answers, give them a gift code with an optional prediction. For example, `SUN-02-232?2` bets on goldfish. This one line works on its own. To write your own endings append three lines, one per creature, in this order.
+The invitation contains a gift and can carry a prediction result, recent choices and a detail the player wants back. End your opening move by telling the player to answer here in chat and that the music comes next. Wait for their answer. Then give them a gift code with an optional prediction. For example, `SUN-02-232?2` bets on goldfish. This one line works on its own. To write your own endings append three lines, one per creature, in this order.
 
 ```text
 SUN-02-232?2
