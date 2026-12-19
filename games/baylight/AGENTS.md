@@ -16,8 +16,9 @@ Enter the tree and the city answers in three notes. Each lantern flashes and swi
 
 ## What the geometry does
 
-- Read main.js for the camera. Two sculptures sit 5 and 11 metres from a common eye. Each scale is proportional to its distance. Their pearl centres and the Ferry Building clock lie on one ray. Moving the eye produces real parallax. Compare projected centres, allow a small tolerance and gently snap.
-- In otter.js the cut face of the pearl is the local origin. A reflected sculpture fits it. Sight, touch and sound all agree when the seam closes.
+- Read main.js for the camera. Two sculptures sit 5 and 11 metres from a common eye. Each scale is proportional to its distance. Their pearl centres lie on one ray above the clock. The clock is visible below the opening between the paws. Moving the eye produces real parallax. Compare projected centres, allow a small tolerance and gently snap.
+- In otter.js the cut face of the pearl is the local origin. The left keeper offers the pearl and the right one reaches up. Each pose has a separate spine and arms. Only the pearl halves must match. Keep both cut faces in the same local plane as you sculpt.
+- In waterfront.js the clock and windows receive warm light for the opening photograph. Restore the original city indices, flag and camera near plane before projecting the first beam.
 - In light.js one revision-locked façade receives the beam. The mask clips light to stone. The feature image catches real architectural edges. A ray from the pointer intersects that plane. Each root blooms after a short dwell.
 - In boughs.js, the tips are 108 and 66 metres from the same eye. The two rays that meet the top and bottom buds must line up at once. The first root sets the initial offset and the color of the iris. On replay, new starting points on the façade leave the tip geometry intact.
 - The left root calls a mother and calf, the clock calls a golden shoal and the right root calls a bloom of jellyfish. Each gives a different seed to the next game. Try letting the player's first choice change the meaning of their last gesture.

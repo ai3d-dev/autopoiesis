@@ -2,7 +2,8 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
-import {PerspectiveCamera} from 'three'
+import {PerspectiveCamera,Vector3} from 'three'
+import {makeKeepers} from './otter.js'
 import {makeBoughs,dialY} from './boughs.js'
 import {answer,offspring,parseReply,scoreText,tree} from './duet.js'
 
@@ -40,6 +41,32 @@ for(let song=0;song<27;song++){
 }
 console.log('Duet passed • every three-note song, shift pattern and ending')
 
+
+// Check the actual cut rims, not just the origins used for the latch.
+// Both halves must close along their entire length on the same sightline.
+{
+ const {guardians,pearlParts,eye,midpoint}=makeKeepers({value:1})
+ guardians.updateMatrixWorld(true)
+ const [a,b]=pearlParts.map(part=>part.getWorldPosition(new Vector3()))
+ assert.ok(Math.abs(a.distanceTo(b)-6)<1e-6)
+ const rims=pearlParts.map(gem=>gem.children.find(m=>m.geometry.type==='CircleGeometry'))
+ for(const aspect of [390/844,1.6,3440/1440]){
+  const camera=new PerspectiveCamera(48,aspect,.65,500)
+  camera.position.copy(eye)
+  camera.lookAt(midpoint)
+  camera.rotateX(-.14)
+  camera.updateMatrixWorld()
+  for(let i=0;i<rims[0].geometry.attributes.position.count;i++){
+   const [p,q]=rims.map(m=>new Vector3().fromBufferAttribute(m.geometry.attributes.position,i)
+    .applyMatrix4(m.matrixWorld).project(camera))
+   assert.ok(Math.hypot(p.x-q.x,p.y-q.y)<1e-6)
+  }
+  camera.position.x+=.5
+  camera.updateMatrixWorld()
+  assert.ok(Math.abs(a.clone().project(camera).x-b.clone().project(camera).x)>.01)
+ }
+}
+console.log('Pearl rims align at the solution and separate with camera movement')
 
 // The two pairs of buds must close on the same ray at every aspect ratio.
 // Moving the bases on a replay must not move that solution.

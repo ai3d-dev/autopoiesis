@@ -1,148 +1,199 @@
 import * as T from 'three'
+import {chisel} from './chisel.js'
+import {castBronze,halfPearl} from './bronze.js'
+import {makePlinth} from './plinth.js'
 
-// The sawn plane through the pearl is the registration point. Reflect the
-// complete statuette in X to make the matching right-hand casting.
-export function makeOtter() {
-  const root = new T.Group()
-  root.name = 'Pearl keeper'
-  const bronze = (color, metalness = .38, roughness = .32) =>
-    new T.MeshStandardMaterial({color, metalness, roughness, emissive:color, emissiveIntensity:.11})
-  const fur = bronze(0x95512e)
-  const dark = bronze(0x67301f)
-  const gold = bronze(0xe9b660, .52, .24)
-  const cream = bronze(0xf3dbb2, .23)
-  const green = bronze(0x108882, .34)
-  const deep = bronze(0x07404a)
-  const ink = bronze(0x160d15, .07, .16)
-  const star = new T.MeshBasicMaterial({color:0xfff9d3})
-  const glow = new T.MeshBasicMaterial({color:0x70fff7})
-  const vector = (...p) => new T.Vector3(...p)
-  const shapes = new Map()
-  let frame = new T.Matrix4()
-  function add(geo, mat, at, rot = [0,0,0]) {
-    const local = new T.Matrix4().makeRotationFromEuler(new T.Euler(...rot)).setPosition(...at)
-    geo.applyMatrix4(local.premultiply(frame))
-    if (!shapes.has(mat)) shapes.set(mat, [])
-    shapes.get(mat).push(geo)
-  }
-  function oval(mat, at, axes, rot) {
-    const n = Math.max(...axes) > .46 ? 48 : Math.max(...axes) > .15 ? 28 : 14
-    add(new T.SphereGeometry(1,n,n/2).scale(...axes), mat, at, rot)
-  }
-  function line(mat, radius, ...points) {
-    const path = new T.CatmullRomCurve3(points.map(p => vector(...p)))
-    add(new T.TubeGeometry(path, 4 * points.length, radius, 7, false), mat, [0,0,0])
-  }
-  function ring(mat, radius, tube, at, rot) {
-    add(new T.TorusGeometry(radius,tube,8,40),mat,at,rot)
-  }
+const hollow={wear:0,ao:.075,tooth:.1}
+const edge={wear:.35,ao:.82,green:.06,tooth:.48}
+const gold={wear:1,ao:.77,tooth:0}
 
-  // Fluted oval base with a miniature tidal sun dial on the front.
-  const base = -.97
-  function tier(y, h, top, bottom, mat) {
-    add(new T.CylinderGeometry(top,bottom,h,48).scale(1,1,.79),mat,[base,y,0])
-  }
-  tier(-1.368,.064,.743,.754,deep)
-  tier(-1.326,.035,.714,.748,gold)
-  tier(-1.237,.145,.68,.69,green)
-  tier(-1.164,.035,.72,.71,gold)
-  tier(-1.131,.044,.687,.72,deep)
-  tier(-1.106,.015,.67,.68,gold)
-  for (let i = 0; i < 42; i++) {
-    const a = i * Math.PI/21
-    oval(i%3 === 0 ? gold : deep,
-      [base+.685*Math.sin(a),-1.241,.541*Math.cos(a)],[.01,.063,.008],[0,a,0])
-  }
-  oval(deep,[base,-1.23,.548],[.175,.149,.035])
-  ring(gold,.122,.012,[base,-1.23,.577])
-  for (let i=0;i<8;i++) {
-    const a = i*Math.PI/4
-    oval(gold,[base+.071*Math.cos(a),-1.23+.071*Math.sin(a),.584],[.034,.012,.009],[0,0,a])
-  }
-  oval(glow,[base,-1.23,.58],[.035,.035,.02])
+function faceFrame(left){
+ const frame=new T.Matrix4()
+ frame.makeRotationFromEuler(new T.Euler(0,left?-.21:-.245,left?-.072:.388,'YXZ'))
+ frame.setPosition(left?-.408:-.412,left ? .617:.396,.122)
+ return frame
+}
 
-  // Broad tail, haunches, feet and a bib of light fur.
-  line(dark,.12,[-1.16,-.62,-.16],[-1.42,-.77,-.18],[-1.56,-.959,.04],[-1.51,-1.008,.27])
-  oval(fur,[-1.48,-1.01,.305],[.096,.1,.15],[0,.53,0])
-  oval(fur,[-1.025,-.395,0],[.462,.764,.395],[0,0,-.151])
-  oval(cream,[-.895,-.375,.157],[.388,.627,.29],[0,.4,-.18])
-  for (const side of [-1,1]) {
-    const x = -.986 + side*.284
-    oval(fur,[x,-.794,.087],[.232,.312,.291],[0,0,-.24*side])
-    oval(dark,[x+.022,-1.004,.262],[.181,.097,.252],[0,.12+.24*side,0])
-    for (let j=-1;j<=1;j++)
-      oval(fur,[x+.047+.064*j,-.987,.445-.022*j*j],[.049,.064,.089],[0,.07*j,0])
+function head({frame,loft,oval,sweepPath:stroke},left){
+ // The local origin is the bridge of the nose. Turn the nearer cheek out
+ // slightly, leaving a clean view of the far whiskers against the sky.
+ frame.copy(faceFrame(left))
+ // Chin and the cleft separating the whisker pads.
+ oval([-.166,-.152,0],[.137,.063,.126],{wear:.19,green:.21,fur:.23},[0,0,.21],28)
+ for(const s of [1,-1]){
+  const path=(rows,opt=edge,m=8)=>stroke(rows.map(([x,y,z,r])=>[x,y,s*z,r]),(rows.length-1)*5,m,opt)
+  oval([-.121,-.058,s*.078],[.141,.099,.113],{wear:.26,tooth:.78,fur:.22},[0,-s*.24,.18],24)
+  path([[-.001,-.07,.019,.004],[-.034,-.12,.078,.009],[-.135,-.149,.124,.009],[-.208,-.154,.143,.001]],hollow)
+  // Sunken socket, polished inner eye, arched brow and lower lid.
+  oval([-.242,.058,s*.211],[.052,.034,.03],hollow,[0,-s*.56,-.19])
+  oval([-.232,.059,s*.227],[.039,.031,.028],{wear:0,tooth:.05,ao:.68},[0,-s*.54,-.09])
+  oval([-.217,.076,s*.248],[.008,.007,.007],{wear:.85,ao:4,tooth:0},[0,-s*.54,0],10)
+  path([[-.38,.117,.234,.001],[-.311,.122,.217,.017],[-.268,.118,.201,.024],[-.224,.107,.187,.019],[-.174,.069,.165,.004]],edge)
+  path([[-.316,.053,.253,.002],[-.259,.033,.23,.012],[-.215,.04,.209,.009],[-.185,.059,.176,.002]],edge)
+  // The pinna folds back against the skull, with a recessed ear canal.
+  oval([-.55,.089,.243*s],[.067,.078,.046],{wear:.1,ao:.72},[s*.37,-s*.29,.34])
+  oval([-.54,.096,.268*s],[.042,.053,.03],hollow,[s*.37,-s*.29,.34])
+  path([[-.492,.087,.246,.003],[-.503,.145,.246,.016],[-.55,.164,.249,.018],[-.594,.128,.267,.014],[-.586,.078,.276,.007],[-.559,.044,.286,.001]])
+  // Fine tapered whiskers emerge at different angles from embossed follicles.
+  for(let j=0;j<9;j++){
+   const k=(j+.19*Math.sin(4.4*j))/8,a=.021+.095*k
+   const x=-.028-.09*k,y=-.097+.086*k+.008*Math.sin(j*8)
+   const z=.144+.049*k
+   oval([x,y,s*z],[.009,.008,.008],hollow,[0,0,0],8)
+   path([[x,y,z,.004],[x-.039,y+.009,.227+.065*k,.0037],
+    [x-.088-.151*k,y-.038+.06*k,.282+.12*k,.0036],
+    [x-.102-.205*k,y-.233+.205*k,.371+a,.0019]],gold,5)
   }
+ }
+ // Broad tapered nose with curled nostril edges.
+ loft([[-.09,.051,-.09,-.026,.056],[-.032,.061,-.025,-.061,.094],
+  [.012,.046,.011,-.052,.087],[.036,.024,.04,-.021,.055],[.044,.006,.044,.003,.002]],
+  14,32,{wear:.05,ao:.68,tooth:.31})
+ for(const s of [-1,1]){
+  oval([.021,.014,s*.06],[.014,.015,.031],hollow,[s*.25,-s*.71,0])
+  stroke([[-.006,.013,s*.09,.002],[.017,.029,s*.066,.006],[.033,.026,s*.039,.001]],9,6,edge)
+ }
+ frame.identity()
+}
 
-  // Two curved forearms cradle the back and underside of the lantern.
-  line(dark,.126,[-.715,-.082,-.143],[-.484,-.16,-.216],[-.235,-.031,-.108])
-  oval(dark,[-.22,-.023,-.108],[.133,.113,.117])
-  line(fur,.14,[-1.221,-.173,.23],[-1.093,-.355,.366],[-.805,-.376,.412],
-    [-.496,-.285,.347],[-.256,-.111,.131])
-  oval(fur,[-1.186,-.206,.229],[.182,.221,.166],[0,-.3,.42])
-  const cuff = [-2.35,.95,0]
-  ring(green,.148,.037,[-.496,-.285,.347],cuff)
-  ring(gold,.157,.014,[-.53,-.303,.364],cuff)
-  ring(gold,.157,.014,[-.462,-.267,.33],cuff)
-  oval(dark,[-.227,-.106,.114],[.161,.107,.136],[0,.47,.34])
-  for(let i=0;i<3;i++)
-    oval(fur,[-.178-.039*i,-.127+.06*i,.102+.042*i],[.091,.039,.063],[0,.22,.19])
-  // A narrow patinated collar with twin gold bands.
-  for (const [y,major,r,m] of [[.10,.405,.061,green],[.056,.45,.011,gold],[.144,.45,.011,gold]]) {
-    add(new T.TorusGeometry(major,r,12,48).scale(1,.904,1),m,[-.939,y,0],[Math.PI/2,0,.06])
+function torso({loft,sweepPath:stroke},left){
+ // Rump to nape. Each station describes the dorsal and ventral profiles,
+ // the lateral half-width and the shift of the spine towards the viewer.
+ const back=left?[
+  [-1.83,-1.61,-1.79,-1.6,.05,0],
+  [-2.03,-1.47,-1.41,-1.48,.316,0],
+  [-2.02,-1.16,-1.095,-1.25,.429,0],
+  [-1.845,-.72,-.896,-.91,.443,.008],
+  [-1.47,-.46,-.72,-.57,.381,.022],
+  [-1.38,-.26,-.672,-.295,.374,.025],
+  [-1.436,.018,-.743,.001,.412,.025],
+  [-1.491,.265,-.821,.112,.365,.015],
+  [-1.418,.565,-.845,.168,.334,.007],
+  [-1.264,.737,-.839,.244,.322,.002]
+ ]:[
+  [-1.824,-1.8,-1.815,-1.798,.018,0],
+  [-2.078,-1.668,-1.448,-1.598,.28,0],
+  [-2.074,-1.235,-1.17,-1.392,.406,0],
+  [-1.888,-.801,-.929,-1.153,.441,.015],
+  [-1.631,-.531,-.745,-.97,.436,.023],
+  [-1.43,-.43,-.64,-.726,.425,.026],
+  [-1.333,-.28,-.712,-.49,.38,.015],
+  [-1.242,-.083,-.785,-.387,.335,.005],
+  [-1.147,.064,-.853,-.25,.29,.002]
+ ]
+ // Continue the spine all the way through the cheek without a neck seam.
+ const frame=faceFrame(left)
+ const skull=[
+  [-.61,.172,left?-.387:-.536,-.338,.311],[-.455,.217,left?-.341:-.391,-.286,.311],
+  [-.315,.194,-.315,-.238,.28],[-.216,.125,-.212,-.197,.224],
+  [-.139,.075,-.111,-.153,.174],[-.067,.062,-.045,-.098,.13],
+  [-.013,.018,-.013,-.038,.043],[-.006,0,-.006,-.002,.002]
+ ]
+ const body=back.map(row=>[...row,0,0])
+ for(const [x,y,X,Y,r] of skull){
+  const a=new T.Vector3(x,y,0).applyMatrix4(frame)
+  const b=new T.Vector3(X,Y,0).applyMatrix4(frame)
+  const side=new T.Vector3(0,0,r).applyMatrix4(frame).sub(new T.Vector3().setFromMatrixPosition(frame))
+  body.push([a.x,a.y,b.x,b.y,side.z,(a.z+b.z)/2,(a.z-b.z)/2,side.x])
+ }
+ loft(body,116,96,{fur:.81,flow:.43,coatEnd:.68,ao:(t,u)=>.63+.35*Math.min(1,t*3)+.05*u,green:.18})
+ const y=left?-1.78:-1.90
+ // A muscular tail leaves the sacrum, curves around the outside of the
+ // pedestal and rests along the front lip. Flatten the underside at contact.
+ stroke([
+  [-1.76,y+.726,-.073,.187,.167],[-1.957,y+.576,-.021,.229,.198],
+  [-2.126,y+.357,.134,.204,.198],[-2.154,y+.194,.324,.176,.169],
+  [-2.01,y+.153,.542,.157,.151],[-1.691,y+.121,.688,.126,.137],
+  [-1.37,y+.092,.733,.095,.104],[-1.09,y+.066,.672,.067,.088],
+  [-.874,y+.037,.532,.038,.046],[-.827,y+.022,.461,.003,.002]
+ ],54,44,{fur:.67,flow:.18,ao:(t,u)=>.78+.21*u,green:.16})
+ for(const s of [1,-1]){
+  // The folded thigh carries weight onto the long webbed foot.
+  const low=left?0:-.135
+  stroke([
+   [-1.855,-1.515+low,.23*s,.07,.09],[-1.819,-1.323+low,.25*s,.245,.26],
+   [-1.707,-1.109+low,.286*s,.306,.321],[-1.536,-.937+low,.306*s,.296,.303],
+   [-1.368,-.859+low,.316*s,.243,.253],[-1.26,-.823+low,.277*s,.176,.189],
+   [-1.16,-.816+low,.201*s,.025,.025]
+  ],34,56,{fur:.86,flow:.34,ao:(t,u)=>.65+.31*t+.08*u})
+  stroke([
+   [-1.892,y+.375,.301*s,.02,.035],[-1.695,y+.419,.374*s,.127,.137],
+   [-1.476,y+.499,.419*s,.126,.17],[-1.304,y+.537,.449*s,.106,.175],
+   [-1.168,y+.498,.427*s,.037,.124],[-1.147,y+.47,.421*s,.003,.003]
+  ],24,32,{fur:.43,ao:.76,green:.2})
+  for(let j=-2;j<=2;j++){
+   const z=s*(.431+.065*j),x=-1.075-.024*j*j
+   stroke([[-1.357,y+.536,z,.034],[-1.246,y+.559,z,.054],
+    [x-.048,y+.492,z,.043],[x,y+.454,z,.006]],12,10,{wear:.085,green:.36,ao:.71,tooth:.64})
   }
+ }
+}
 
-  // Slight inquisitive tilt toward the pearl, in the otter's own frame.
-  frame.makeRotationFromEuler(new T.Euler(.095,.49,-.14,'YXZ')).setPosition(-.898,.548,.053)
-  oval(fur,[0,0,0],[.545,.477,.457])
-  oval(cream,[0,-.147,.072],[.529,.34,.416])
-  for(const s of [-1,1]) {
-    oval(dark,[s*.479,.173,-.028],[.13,.14,.09],[0,.3*s,-.23*s])
-    oval(fur,[s*.483,.169,.017],[.118,.127,.082],[0,.3*s,0])
-    oval(dark,[s*.492,.169,.065],[.075,.083,.052],[0,.3*s,0])
-    oval(gold,[s*.263,.037,.385],[.105,.117,.055],[0,s*.48,0])
-    oval(ink,[s*.263,.041,.407],[.093,.104,.067],[0,s*.48,0])
-    oval(star,[s*.263-.023,.078,.468],[.025,.025,.018])
-    oval(glow,[s*.263+.022,.014,.47],[.011,.011,.009])
-    oval(cream,[s*.264,.207,.36],[.068,.021,.021],[0,s*.48,-.18*s])
-    oval(cream,[s*.119,-.115,.444],[.188,.135,.126])
-    for (let i=-1;i<2;i++) {
-      oval(dark,[s*(.195+.029*(i%2)), -.107+i*.043,.55],[.012,.012,.011])
-      line(gold,.007,[s*.223,-.104+i*.04,.515],[s*.41,-.1+i*.067,.487],
-        [s*(.633-.052*i*i),-.142+i*.115,.41])
-    }
-    line(dark,.011,[0,-.149,.547],[s*.059,-.19,.542],[s*.135,-.194,.54],[s*.163,-.17,.55])
+function reach({sweepPath:stroke},left){
+ for(const s of [-1,1]){
+  const front=s===1
+  const lift=front?0:.12
+  const shoulder=left?[
+   [-1.4,.249,.128*s,.044,.043],[-1.249,.087,.184*s,.21,.192],
+   [-1.04,-.103,.288*s,.24,.212],[-.916,-.259,.329*s,.212,.181],
+   [-.764,-.328,.337*s,.202,.173]
+  ]:[
+   [-1.303,-.502,.084*s,.042,.063],[-1.07,-.543,.114*s,.201,.207],
+   [-.926,-.635,.247*s,.223,.2],[-.728,-.664,.29*s,.212,.173],
+   [-.546,-.578,.29*s,.18,.16]
+  ]
+  const forearm=left?[
+   [-.563,-.309,.297*s,.166,.158],[-.393,-.252,.245*s,.126,.131]
+  ]:[
+   [-.456,-.475,.278*s,.156,.139],[-.349,-.334,.213*s,.123,.126]
+  ]
+  if(!front)for(const station of forearm)station[1]+=.09
+  stroke([...shoulder,...forearm,[-.274,-.212+lift,.172*s,.113,.111],
+    [-.193,-.165+lift,.139*s,.109,.111],[-.132,-.153+lift,.112*s,.067,.086],
+    [-.121,-.126+lift,.11*s,.002,.002]],48,44,
+    {fur:.76,flow:.43,ao:t=>(front?1:.61)*(.58+.42*Math.min(1,t*3))})
+  // The uppermost digit braces each side. The others curl under the globe.
+  for(let i=0;i<5;i++){
+   const a=.02+.265*i+lift*5
+   const y=-.263*Math.cos(a),z=.263*Math.sin(a)*s
+   const x=-.019-.01*Math.abs(i-2)**1.65-(i===4 ? .024 : 0)
+   stroke([[-.289,-.191+lift,.158*s,.022],[-.207,-.107+y*.41,.072*s+z*.41,.049],
+    [-.128,y*.853,z*.855,.048],[(x-.127)*.5,y*.968,z*.968,.037],
+    [x,y,z,.022],[x+.016,y*.991,z*.992,.001]],20,12,
+    {wear:.25,green:.096,ao:front ? .86:.57,tooth:.61})
   }
-  oval(ink,[0,-.071,.559],[.116,.074,.058])
-  oval(ink,[0,-.106,.554],[.062,.052,.056])
-  oval(star,[-.038,-.046,.612],[.025,.009,.006])
-  frame.identity()
+ }
+}
 
-  const gem = new T.Mesh(
-    new T.SphereGeometry(.144,36,18,0,Math.PI*2,0,Math.PI/2).rotateZ(Math.PI/2),
-    new T.MeshStandardMaterial({color:0x96fff2,emissive:0x11e4ce,emissiveIntensity:1.1,roughness:.17,side:T.DoubleSide})
-  )
-  gem.name = 'Half pearl'
-  root.add(gem)
-  ring(gold,.112,.016,[-.097,0,0],[0,Math.PI/2,0])
-  ring(gold,.147,.009,[-.021,0,0],[0,Math.PI/2,0])
-  ring(star,.146,.005,[-.005,0,0],[0,Math.PI/2,0])
+function makeOtter(left,light){
+ const root=new T.Group()
+ root.name=left?'Pearl keeper • offer':'Pearl keeper • receive'
+ const sculpt=chisel()
+ torso(sculpt,left)
+ reach(sculpt,left)
+ head(sculpt,left)
+ const body=new T.Mesh(sculpt.geometry(),castBronze(left,light))
+ body.name='Cast bronze'
+ const gem=halfPearl(left,light)
+ root.add(makePlinth(left),body,gem)
+ return {root,gem}
+}
 
-  // A draw per finish rather than per whisker. All primitives above are indexed.
-  for (const [material, parts] of shapes) {
-    const positions = [], normals = [], indices = []
-    for (const part of parts) {
-      const offset = positions.length/3
-      positions.push(...part.attributes.position.array)
-      normals.push(...part.attributes.normal.array)
-      for (const i of part.index.array) indices.push(i+offset)
-      part.dispose()
-    }
-    const geo = new T.BufferGeometry()
-    geo.setAttribute('position',new T.Float32BufferAttribute(positions,3))
-    geo.setAttribute('normal',new T.Float32BufferAttribute(normals,3))
-    geo.setIndex(indices)
-    root.add(new T.Mesh(geo,material))
-  }
-  return {root,gem}
+export function makeKeepers(pearlLight){
+ const guardians=new T.Group()
+ const pearlParts=[]
+ // A common axis above the clock keeps the split clear against the sky.
+ const line=new T.Vector3(.089,.371,-1).normalize()
+ const eye=new T.Vector3(0,14,131)
+ const midpoint=eye.clone().addScaledVector(line,2/(1/5+1/11))
+ for(const side of [1,-1]){
+  const {root,gem}=makeOtter(side===1,pearlLight)
+  const d=side===1?5:11
+  root.position.copy(eye).addScaledVector(line,d)
+  root.quaternion.setFromUnitVectors(new T.Vector3(0,0,-1),line)
+  root.scale.set(side*d/5,d/5,d/5)
+  guardians.add(root)
+  pearlParts.push(gem)
+ }
+ return {guardians,pearlParts,eye,midpoint}
 }
