@@ -39,7 +39,11 @@ const games=slugs.map(slug=>{
  for(const file of ['AGENTS.md','game.json','cover.jpg'])copy(dir+'/'+file)
  copy('frames/'+slug+'.html',dir+'/index.html')
  const zip=destination('downloads/'+slug+'.zip')
- execFileSync('git',['archive','--format=zip','--prefix='+slug+'/','-o',zip,revision+':'+dir])
+ // A tree ID has no timestamp by itself. Use the game commit so a site-only
+ // rebuild produces the same downloadable package and digest.
+ const stamp=git('show','-s','--format=%cI',revision)
+ execFileSync('git',['archive','--format=zip','--mtime='+stamp,'--prefix='+slug+'/','-o',zip,revision+':'+dir],
+  {env:{...process.env,TZ:'UTC'}})
  if(statSync(zip).size>25*1024**2)throw Error('Archive is too large.')
  const record={...entry,revision,play:site+'/'+slug+'/',agent:site+'/'+dir+'/AGENTS.md',
   manifest:site+'/'+dir+'/game.json',cover:site+'/'+dir+'/cover.jpg',source:repo+'/tree/'+revision+'/'+dir,
