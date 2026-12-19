@@ -64,22 +64,26 @@ test('the edge must preserve the reviewed HTML bytes',async()=>{
   assert.match((await request(path)).headers.get('cache-control'),/no-transform/)
  }
 })
-test('the site allows the demo without exposing any other media or changing game privileges',async()=>{
+test('the site allows both films without exposing other media or changing game privileges',async()=>{
  assert.match((await request('/')).headers.get('content-security-policy'),/media-src 'self';/)
  assert.match((await request('/frames/baylight.html')).headers.get('content-security-policy'),/media-src data: blob:;/)
- for(const [extension,type] of [['mp4','video/mp4'],['vtt','text/vtt; charset=utf-8'],['jpg','image/jpeg']]){
-  const path='/assets/pass-the-brush.'+extension
+ for(const [file,type] of [
+  ['pass-the-brush.mp4','video/mp4'],['pass-the-brush.vtt','text/vtt; charset=utf-8'],['pass-the-brush.jpg','image/jpeg'],
+  ['pride-lights.mp4','video/mp4'],['pride-lights.txt','text/plain; charset=utf-8'],['pride-lights.jpg','image/jpeg']
+ ]){
+  const path='/assets/'+file
   const res=await request(path)
   assert.equal(await res.text(),path)
   assert.equal(res.headers.get('content-type'),type)
+  assert.equal(res.headers.get('accept-ranges'),type==='video/mp4'?'bytes':null)
   assert.equal(res.headers.get('x-content-type-options'),'nosniff')
   assert.equal((await request(path,'HEAD')).body,null)
   assert.equal((await request(path,'POST')).status,405)
  }
  assert.equal((await request('/assets/other.mp4')).status,404)
 })
-test('video probes, seeking and suffix ranges also work when the binding returns the full file',async()=>{
- const url='https://autopoiesis.worldneverends.com/assets/pass-the-brush.mp4'
+for(const film of ['pass-the-brush','pride-lights'])test(film+' supports video probes, seeking and suffix ranges when the binding returns the full file',async()=>{
+ const url='https://autopoiesis.worldneverends.com/assets/'+film+'.mp4'
  const content='0123456789'
  for(const [range,status,expected,body] of [
   ['bytes=0-1',206,'bytes 0-1/10','01'],['bytes=0-',206,'bytes 0-9/10',content],

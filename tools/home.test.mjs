@@ -46,6 +46,21 @@ test('the hero links to an inline, captioned demo and the projection canvas',()=
  assert.ok(demo.includes('https://worldneverends.com/go/1,3?rev='+game.world.rev))
 })
 
+test('Pride Lights has its own player, transcript and playable gift from the film',()=>{
+ const html=home([game])
+ assert.match(html.match(/<section class="stage"[\s\S]*?<\/section>/)[0],/class="watch" href="#pride-lights">.*Pride Lights/)
+ const film=html.match(/<section [^>]*id="pride-lights"[\s\S]*?<\/section>/)[0]
+ assert.match(film,/<h2 id="pride-title">Pride Lights<\/h2>/)
+ assert.match(film,/<video controls playsinline preload="none"[^>]+aria-labelledby="pride-title"[^>]+poster="\/assets\/pride-lights\.jpg" src="\/assets\/pride-lights\.mp4">/)
+ assert.doesNotMatch(film,/autoplay/)
+ assert.match(film,/href="\/assets\/pride-lights\.txt">Read the transcript/)
+ const transcript=readFileSync(new URL('../site/assets/pride-lights.txt',import.meta.url),'utf8')
+ const duet='/frames/baylight.html#duet=IRIS-03-212'
+ assert.ok(film.includes('href="'+duet+'"'))
+ assert.ok(transcript.includes(duet))
+ assert.match(transcript,/autopoiesis, or self-making/)
+})
+
 test('Create offers the same resumable prompt in the browser and repository, with a ZIP fallback',()=>{
  const html=home([game])
  const prompt=html.match(/<textarea id="prompt"[^>]*>([^<]+)<\/textarea>/)[1]

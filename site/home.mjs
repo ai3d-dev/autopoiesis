@@ -1,5 +1,5 @@
 import {starterArchive} from './create.mjs'
-import {movie,poster,captions,demoTurn} from './demo.mjs'
+import {movie,poster,captions,demoTurn,prideMovie,pridePoster,prideTranscript} from './demo.mjs'
 
 const escapeHTML=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 const repo='https://github.com/ai3d-dev/autopoiesis'
@@ -7,6 +7,7 @@ const site='https://autopoiesis.worldneverends.com'
 const icon=(path,view='0 0 24 24')=>`<svg viewBox="${view}" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`
 const arrow=icon('<path d="M6 18 18 6M6 6h12v12"/>')
 const play=icon('<path d="M5 3.8a1.2 1.2 0 0 1 1.8-1L21 11a1.2 1.2 0 0 1 0 2L6.8 21.2a1.2 1.2 0 0 1-1.8-1Z" stroke="none" fill="currentColor"/>')
+const watch=icon('<circle cx="12" cy="12" r="10"/><path d="M10 8v8l6-4Z" fill="currentColor" stroke="none"/>')
 const download=icon('<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>')
 const star=icon('<path d="M10 4q.4 8 8 9-7.6.4-8 9Q9.6 13.4 2 13q7.6-1 8-9ZM19 2v6m-3-3h6"/>')
 const copy=icon('<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v12h2"/>')
@@ -57,7 +58,11 @@ export function home(catalog){
    <h1>Can a game <br>give birth to <br><em>another?</em></h1>
    <p>Line up two otters’ paws in a photo to wake San Francisco Bay. Your gift is a creature that sings three notes. Can you and your AI turn its song into the first clue of a new 3D game?</p>
    <div class="actions"><a class="button primary" href="/${first.slug}/">${play} Play ${title}</a><a class="button outline" href="#create">${star} Make the next game</a></div>
-   <p class="play-note"><a class="watch" href="#demo">${icon('<circle cx="12" cy="12" r="10"/><path d="M10 8v8l6-4Z" fill="currentColor" stroke="none"/>')} Watch demo · 1 min</a> All you need to play is a browser.</p>
+   <p class="play-note">
+    <a class="watch" href="#demo">${watch} Watch demo · 1 min</a>
+    <a class="watch" href="#pride-lights">${watch} Pride Lights · 2 min</a>
+    <span>All you need to play is a browser.</span>
+   </p>
   </div>
   <div class="seed">
    <div class="eyebrow">Generation 0 · The first seed</div>
@@ -77,6 +82,19 @@ export function home(catalog){
   <p>Watch a player and their AI turn the Ferry Building clock into a cat’s eye. Try your own stroke, then choose <strong>Pass the brush</strong> and paste the invitation into your AI chat.</p>
   <a class="button primary" href="${escapeHTML(demoTurn)}">${star} Draw the other eye</a>
   <p class="credit">${title} by Yosun Chang with OpenAI Codex. Adapted from <a href="https://worldneverends.com/go/1,3?rev=${first.world.rev}">San Francisco</a> by the same creators (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). <a href="/games/${first.slug}/game.json">Full credits</a></p>
+ </div>
+</section>
+<section class="demo" id="pride-lights" aria-labelledby="pride-title" tabindex="-1">
+ <video controls playsinline preload="none" width="1280" height="720" aria-labelledby="pride-title" poster="${pridePoster}" src="${prideMovie}">
+  <a href="${prideMovie}">Watch Pride Lights (MP4)</a>
+ </video>
+ <div>
+  <div class="eyebrow">Short film · 2:06</div>
+  <h2 id="pride-title">Pride Lights</h2>
+  <p>Watch three glow balls caught above Market Street become a jellyfish’s song at Coit Tower. One note changes, and the song travels to Baylight. Choose <strong>Play with the tree</strong> to answer it.</p>
+  <a class="button primary" href="/frames/baylight.html#duet=IRIS-03-212">${play} Play the duet in Baylight</a>
+  <p class="credit">English captions · <a href="${prideTranscript}">Read the transcript</a><br>
+  Film by Yosun Chang with OpenAI Codex. Voice via ElevenLabs. Adapted from <a href="https://worldneverends.com/go/0,3?rev=af74cedbf609a2bdbfb49c0a66648e455f36f092">San Francisco</a> by the same creators (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
  </div>
 </section>
 ${others.length?`<section class="library"><span class="eyebrow">More games</span><div class="grid">${others.map(g=>`<article><a href="/${g.slug}/"><img src="/games/${g.slug}/cover.jpg" loading="lazy" alt=""><h3>${escapeHTML(g.title)}</h3></a><p>${escapeHTML(g.description)}</p>${links(g)}</article>`).join('')}</div></section>`:''}

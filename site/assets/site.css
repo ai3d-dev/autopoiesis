@@ -35,6 +35,7 @@ h1 em{font-weight:400;color:var(--sea)}
 .intro p,.create p,.archive p,.demo p{max-width:460px;font-size:clamp(16px,1.22vw,21px);text-wrap:pretty}
 .intro p{max-width:28em}
 .intro .play-note{display:flex;align-items:center;flex-wrap:wrap;gap:0 18px;max-width:none;margin-top:6px;font-size:14px;color:var(--dim)}
+.play-note span{flex-basis:100%}
 .watch{min-height:40px;color:var(--sea);font-weight:750}
 .watch:hover{color:var(--paper);text-decoration:underline;text-underline-offset:4px}
 .intro p,.intro h1{text-shadow:0 2px 14px #030e1bba}
@@ -53,6 +54,11 @@ h1 em{font-weight:400;color:var(--sea)}
 .demo video{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:80svh;background:#000;border-radius:12px}
 .demo h2{font-size:clamp(44px,5vw,92px)}
 .demo p{color:var(--dim)}
+#pride-lights{background:radial-gradient(ellipse at 80% 50%,#272446,transparent 68%)}
+@media(min-width:851px){
+ #pride-lights{grid-template-columns:minmax(0,1fr) minmax(0,1.75fr)}
+ #pride-lights video{grid-area:1/2}
+}
 .pitch h2{font-size:clamp(44px,4.6vw,90px);line-height:1;text-wrap:balance}
 .pitch p+p,.archive p+p{margin-top:16px}
 .pitch p a,.archive p a{display:inline;text-decoration:underline;text-underline-offset:3px;color:var(--sea)}
