@@ -19,6 +19,32 @@ for(const aspect of [390/844,1.6,1920/1080,3440/1440]){
  }
 }
 
+// Verify rigidity using the real incised trunk, crowns and suspended houses.
+// Compare the complete upper 3×3 transform at 60 Hz, including after impact.
+const {gunzipSync}=await import('node:zlib')
+const {makeTree,contactTime}=await import('./tree.js')
+const treeData=JSON.parse(gunzipSync(await readFile(new URL('./vendor/lagoon.json.gz',import.meta.url))),(key,v)=>
+ v?.typed?new globalThis[v.typed](Uint8Array.from(Buffer.from(v.base64,'base64')).buffer):v)
+const grove=makeTree(treeData)
+const shape=o=>o.matrixWorld.elements.slice(0,12)
+grove.root.updateMatrixWorld(true)
+const reference=grove.root.children.map(shape)
+assert.equal(grove.root.getObjectByName('crown').count,84)
+assert.equal(grove.root.getObjectByName('shelter').count,18)
+let y=Infinity,travel=0
+for(let i=0;i<=360;i++){
+ const t=i/60
+ grove.update(t,0)
+ grove.root.updateMatrixWorld(true)
+ assert.deepEqual(grove.root.children.map(shape),reference)
+ assert.ok(grove.root.position.y>=0&&grove.root.position.y<=y)
+ if(t>=contactTime)assert.equal(grove.root.position.y,0)
+ if(i&&grove.root.position.y<y)travel++
+ y=grove.root.position.y
+}
+assert.ok(travel>100)
+console.log('Landing passed • 361 samples, fixed proportions and a stationary base after contact')
+
 const collection='https://autopoiesis.worldneverends.com/'
 const gameURL=new URL('./index.html',import.meta.url)
 async function verifyLinks(context){
@@ -168,15 +194,33 @@ try{
   }
   assert.match(await page.locator('#goal').textContent(),first===2?/jellyfish/:/whale/)
   await page.keyboard.press('m')
+  await click('newGame')
+  await page.locator('#giftIdentity').waitFor()
+  const original=['MOON-01-123','MOON-12-221','IRIS-09-312'][first]
+  assert.ok((await page.locator('#giftNotes').textContent()).includes(original))
+  assert.match(await page.locator('#giftIdea').textContent(),first===2?/jellyfish/:/calf/)
+  await click('close')
   await click('give')
   await phase('give')
   await click('animal');await click('enamel')
   for(const key of '323')await page.keyboard.press(key)
   await click('audition')
   await page.locator('#tune .playing').waitFor()
+  const code=['SUN-02','SUN-01','MOON-10'][first]+'-323'
+  await click('growDesign')
+  assert.ok((await page.locator('#giftNotes').textContent()).includes(code))
+  await click('close')
   await click('share')
-  assert.equal(await page.locator('#link').inputValue(),['SUN-02','SUN-01','MOON-10'][first]+'-323')
+  assert.equal(await page.locator('#link').inputValue(),code)
   await click('seed')
+  for(const id of ['#prompt','#artifactPrompt']){
+   const value=await page.locator(id).inputValue()
+   assert.ok(value.includes(code))
+   assert.ok(value.includes(['amber','peacock','ochre'][first]+' enamel'))
+   assert.ok(value.includes(first===2?'whale calf':'goldfish'))
+  }
+  assert.match(await page.locator('#prompt').inputValue(),/new gift.*offline.*AGENTS[.]md/)
+  assert.match(await page.locator('#artifactPrompt').inputValue(),/creator_guide.*save_draft/)
   assert.match(await page.locator('#artifactPrompt').inputValue(),/WorldNeverEnds MCP.*3 · 2 · 3/)
   assert.match(await page.locator('#prompt').inputValue(),/3 · 2 · 3/)
   await click('close')
@@ -191,6 +235,7 @@ try{
   await click('back')
   await phase('won')
   await click('create')
+  assert.equal(await page.locator('#giftIdentity').isVisible(),false)
   assert.ok((await page.locator('#prompt').inputValue()).includes(seed))
   await click('close')
   await page.locator('#replay').click()

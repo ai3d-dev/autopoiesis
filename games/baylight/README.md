@@ -21,7 +21,7 @@ Choose **Leave a gift**, pick a creature, an enamel finish and three notes, then
 
 ## Make another game
 
-Give your coding agent [the game notes](AGENTS.md) and the [Autopoiesis repository](https://github.com/ai3d-dev/autopoiesis). Use the contribution guide and choose a fresh game folder. **Remix this gift** includes your creature, finish and melody in two prompts. One starts a new game. The other starts a private World Never Ends 3D draft.
+Give your coding agent [the game notes](AGENTS.md) and the [Autopoiesis repository](https://github.com/ai3d-dev/autopoiesis). Use the contribution guide and choose a fresh game folder. Choose **Make a game** after opening the lotus. The generated prompt carries your gift code, creature, finish and melody into a new game. The experiment succeeds when someone can play that game and use its ending to start another. The alternate keepsake prompt asks a connected World Never Ends agent to save a private 3D draft. Neither action sends your gift automatically.
 
 From this directory, use Node 24 and npm. Install dependencies once. You can then disconnect, edit and rebuild.
 
@@ -38,7 +38,7 @@ The build verifies both scenes and their browser runtimes, then replaces `index.
 | [main.js](main.js) | Camera, perspective lock, inputs, clues, story beats and reveal |
 | [otter.js](otter.js) | Sculpted guardians and the pearl at each model’s local origin |
 | [light.js](light.js) | Projector, receiver masks, growing roots, light pulses and aiming |
-| [tree.js](tree.js), [whale.js](whale.js), [estuary.js](estuary.js) | The tidal cypress, swimming whale, jellyfish, hanging flowers and drifting plankton |
+| [tree.js](tree.js), [whale.js](whale.js), [estuary.js](estuary.js) | The rigid landing of the lagoon tree, swimming whale, jellyfish, hanging flowers and drifting plankton |
 | [lagoon.js](lagoon.js), [lanterns.js](lanterns.js) | Lagoon journey, suspended lanterns, melody and gift codes |
 | [keepsake.js](keepsake.js) | Articulated lotus, enamel finishes and miniature sea creatures |
 | [moonlight.js](moonlight.js), [atmosphere.js](atmosphere.js), [skin.js](skin.js) | Mist, light shafts and surface detail |
@@ -48,7 +48,7 @@ The build verifies both scenes and their browser runtimes, then replaces `index.
 
 ## World and dependencies
 
-The waterfront comes from [San Francisco • Ferry Building to Golden Gate](https://worldneverends.com/go/1,3?rev=edb277d6bf55faee8e2ca513f1fe712166a32ce5) by Yosun Chang with OpenAI Codex, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This adaptation adds projection lighting, sculptures, animated marine life, a tidal cypress and sound. The second world adapts the procedural artwork *Hometree • The Lantern Lagoon*. See [game.json](game.json) for credits.
+The waterfront comes from [San Francisco • Ferry Building to Golden Gate](https://worldneverends.com/go/1,3?rev=edb277d6bf55faee8e2ca513f1fe712166a32ce5) by Yosun Chang with OpenAI Codex, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This adaptation adds projection lighting, sculptures, animated marine life, the lantern tree and sound. The second world adapts the procedural artwork *Hometree • The Lantern Lagoon*. See [game.json](game.json) for credits.
 
 - `vendor/sf.json.gz` contains the recipe, coordinate, revision and indexed geometry generated with Sculta 0.4.7. Decompress it with gzip to inspect the JSON. The geometric buffers use base64-encoded typed arrays.
 - `vendor/player.mjs` is the compiled World Never Ends browser dependency. It assembles the precomputed scene, resolves anchors and computes projection masks. The imported Three.js version must match the game’s. The [public SDK guide](https://dev.worldneverends.com/llms.txt) explains how to inspect other worlds. A different building requires a new projection calibration, camera positions and tests.

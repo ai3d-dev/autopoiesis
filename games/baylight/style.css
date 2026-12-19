@@ -161,3 +161,31 @@ body:not([data-phase=seek]) #invitation{display:none}
 
 #composer button{display:grid;place-items:center}
 #tune .playing{background:var(--tide);color:#102437;box-shadow:0 0 16px #39dcd877}
+
+/* A keepsake carries the last three notes into the next game. */
+#composer #growDesign{width:auto;font:700 13px Manrope,sans-serif;padding:0 16px;border-color:var(--tide);color:var(--tide)}
+#composer #growDesign:hover,#seed:hover{background:#144142}
+#giftIdentity:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;padding:11px 0;border-block:1px solid #d5b27955}
+#giftName{font-weight:700;font-size:14px}
+#giftNotes{color:var(--tide);letter-spacing:.09em;font-size:11px}
+#giftIdea,#parcelIdea{font:italic 21px/1.2 Georgia,serif;color:var(--honey);margin:12px 0;text-wrap:pretty}
+.nextStory{border-top:1px solid #d5b27955;padding-top:15px}
+#seed{color:var(--tide);border-color:var(--tide)}
+#parcel p:not(#stamp,#parcelIdea),#remix p:not(#giftIdea){font-size:14px;line-height:1.5;margin:10px 0}
+#remix .handoff{color:#cbdce2}
+#remix textarea{margin-bottom:12px}
+#curiosity{border-top:1px solid #d5b27955;padding-top:14px}
+#curiosity summary{font-weight:700}
+@media(max-width:540px){
+ #composer #growDesign{font-size:12px;padding:0 12px}
+ [data-phase=give] #composer,#tune{gap:6px}
+ #giftIdea,#parcelIdea{font-size:19px}
+ #remix h2,#parcel h2{font-size:27px;margin-top:16px}
+ #remix .choices,#parcel .choices{gap:8px}
+ #remix button,#parcel button{font-size:13px;padding:13px}
+ #stamp{font-size:16px;letter-spacing:.08em}
+}
+@media(max-width:345px){
+ #composer #growDesign{font-size:11px;padding-inline:9px}
+ #remix .choices,#parcel .choices{flex-direction:column;align-items:flex-start}
+}

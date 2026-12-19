@@ -35,13 +35,13 @@
  <div id="guide">Drag the camera or use the arrow keys</div>
  <button id="shutter" aria-label="Take photograph" title="Shutter (Space)"><span></span></button>
  <div id="end"><button id="replay">Play again</button><button id="compare" title="Hold to lower the lens (Space)">Hold to compare</button><button id="create">Remix</button><button id="enter">Enter the tree</button></div>
- <div id="composer"><div id="tune" aria-label="Change the three notes"><button></button><button></button><button></button></div><button id="audition" aria-label="Play your melody" title="Play your melody"><svg viewBox="0 0 24 24"><path d="M6 4l13 8-13 8z"/></svg></button></div>
+ <div id="composer"><div id="tune" aria-label="Change the three notes"><button></button><button></button><button></button></div><button id="audition" aria-label="Play your melody" title="Play your melody"><svg viewBox="0 0 24 24"><path d="M6 4l13 8-13 8z"/></svg></button><button id="growDesign">Make a game</button></div>
  <div id="voyage">
   <button id="skip">Skip flight</button>
   <button id="listen">Hear it again</button>
   <button id="wind">Hold to wind</button>
   <div id="present">
-   <button id="explore">Explore</button><button id="newGame">Remix</button><button id="give" class="gold">Leave a gift</button>
+   <button id="explore">Explore</button><button id="give">Leave a gift</button><button id="newGame" class="gold">Make a game</button>
   </div>
   <div id="travel">
    <button id="farther" aria-label="Previous view">←</button><button id="home">Keepsake</button><button id="closer" aria-label="Next view">→</button>
@@ -69,6 +69,7 @@
 <p>Enter the tree. Listen for three chimes or watch the pearls light up. Ring the lanterns in the same order, then wind the lotus to open it. You can design a gift for a friend, who can use the link or enter the code here.</p>
 <div class="choices"><input id="code" aria-label="Gift code" placeholder="Gift code" maxlength="16" autocomplete="off" spellcheck="false"><button id="receive">Use code</button></div>
 <p id="receipt" role="status"></p>
+<p><b>Autopoiesis</b> is how one game grows into another. Open the lotus and choose <b>Make a game</b>. Give your AI the creature and its three notes to invent a new playable mystery for the next person.</p>
 <p class="controls">Drag or arrow keys to move · Space to shoot or wind<br>Enter to visit the tree · 1, 2, 3 to ring the lanterns<br>Drag to look · Arrows or scroll to fly<br>M to mute · R to restart · Esc to close</p>
 <div class="choices"><button id="restart">Start over</button><button id="remixFromHelp">Remix Baylight</button></div></div>
 <div id="parcel" hidden>
@@ -76,18 +77,27 @@
 <p id="delivery">Send them this link, or give them the code to enter under <b>?</b> in Baylight. Their path through the tree will play your tune.</p>
 <p id="stamp" class="tiny"></p>
 <textarea readonly id="link" rows="3" aria-label="Gift link"></textarea>
-<div class="choices"><button id="copyLink" data-field="link" class="gold">Copy link</button><button id="seed">Remix this gift</button></div>
+<div class="choices"><button id="copyLink" data-field="link" class="gold">Copy link</button></div>
 <p class="controls">The gift lives in the code. Nothing is uploaded.</p>
+<div class="nextStory">
+ <span class="tiny">Autopoiesis</span>
+ <p id="parcelIdea"></p>
+ <p>Test the idea behind Autopoiesis. Give this creature and its song to your agent as the first clue in a new game. Let the next player pass on a gift of their own.</p>
+ <button id="seed">Make a game from this gift</button>
 </div>
-<div id="remix" hidden><h2>Plant another mystery</h2>
-<p>Give your coding agent this prompt and change the secret you want the Bay to keep.</p>
-<textarea readonly id="prompt" aria-label="Game remix prompt" rows="6">Read the contribution guide at https://github.com/ai3d-dev/autopoiesis and games/baylight/AGENTS.md. Make a new, separately named 3D game in this collection. Take this seed from Baylight and reinterpret it in a different neighborhood — a pocket mirror that steers a shoal of gold past the last ferry. Invent a tactile object that lets a player change the tide, one clever spatial puzzle and a living secret revealed by light. Keep the city’s source credit and revision. Build the game for offline play, test it with mouse and touch, then show me the preview and prepare the files for a GitHub pull request. Wait for my approval to publish.</textarea>
+</div>
+<div id="remix" hidden><h2>Grow another mystery</h2>
+<div id="giftIdentity" hidden><span id="giftName"></span><span id="giftNotes" class="tiny"></span></div>
+<p id="giftIdea">What else could a photograph wake in San Francisco?</p>
+<p><b>Can one game give birth to another?</b> That’s the experiment behind Autopoiesis. Your agent can turn this ending into a playable mystery, then leave a gift for the next player’s AI.</p>
+<p class="handoff">Paste this prompt into a coding agent with file and browser access.</p>
+<textarea readonly id="prompt" aria-label="Game remix prompt" rows="4">Read https://autopoiesis.worldneverends.com/AGENTS.md and games/baylight/AGENTS.md in https://github.com/ai3d-dev/autopoiesis. Make a new 3D game in a different San Francisco neighborhood. Begin with a pocket mirror that steers a shoal of gold past the last ferry. Invent a tactile spatial puzzle and a living secret revealed by light. If WorldNeverEnds MCP is connected, use creator_guide and inspect the pinned San Francisco scene at 1,3 for inspiration. Keep the city’s source credit and revision. End with a new gift and a prompt the player can pass to another agent. Build a separate games/&lt;new-slug&gt;/ folder with a playable offline index.html, game.json, cover.jpg, source, credits and an AGENTS.md that invites another player’s AI to grow the next game. Test a miss, a win and replay with mouse and touch. Show me the preview and files before any GitHub push, pull request or publication. Wait for my approval.</textarea>
 <div class="choices"><button id="copy" data-field="prompt">Copy game prompt</button>
 <a target="_blank" rel="noopener noreferrer" href="https://github.com/ai3d-dev/autopoiesis/tree/main/games/baylight">Game source ↗</a></div>
 <details id="curiosity">
  <summary>Create a 3D keepsake instead</summary>
- <p>Use this prompt with a World Never Ends connection in Claude or ChatGPT to make a separate private draft.</p>
- <textarea readonly id="artifactPrompt" aria-label="3D keepsake prompt" rows="5">Use WorldNeverEnds MCP to inspect San Francisco at 1,3, revision edb277d6bf55faee8e2ca513f1fe712166a32ce5. Create a new private tabletop world at a vacant coordinate inspired by the Ferry Building. Sculpt two brass sea creatures on patinated plinths, one twice as far from the camera and twice as large. Each holds half of a glowing pearl. Set one camera view where the two halves meet in projection and a second that reveals the trick. Verify the sightlines. Save the private draft and show me the preview. Keep it unpublished.</textarea>
+ <p>Connect World Never Ends in Claude or ChatGPT. Paste this prompt to sculpt a private 3D world you can explore and edit.</p>
+ <textarea readonly id="artifactPrompt" aria-label="3D keepsake prompt" rows="4">Use WorldNeverEnds MCP. Read creator_guide and inspect San Francisco at 1,3, revision edb277d6bf55faee8e2ca513f1fe712166a32ce5. Use creator_guide section coordinate for a vacant address. Create an original private tabletop world inspired by the Ferry Building. Sculpt two brass sea creatures on patinated plinths, one twice as far from the camera and twice as large. Each holds half of a glowing pearl. Set one camera view where the two halves meet in projection and a second that reveals the trick. Verify the sightlines. Use save_draft to create a new private draft and show me the preview. Keep it unpublished.</textarea>
  <div class="choices"><button id="copyArtifact" data-field="artifactPrompt">Copy 3D prompt</button>
  <a target="_blank" rel="noopener noreferrer" href="https://worldneverends.com/?studio=connect">Connect AI ↗</a></div>
 </details></div>

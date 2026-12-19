@@ -113,7 +113,13 @@ export function makeEstuary(bloom=false) {
       scale*(sin(phase+u*5)*.85+sin(phase+u*9)*.29),u*d*.68,scale*sin(phase*.3+u*6)))
     const sway=u=>[phase,scale*Math.max(.06,1.18-u*.83),0]
     // Continue the stalks above the taller framing of the portrait camera.
-    thread(80,.17*scale,leaf,.76,t=>[stalk(1.75*(1-t)),sway(1.75*(1-t))])
+    // Fade the far ends of the stems before they become isolated subpixel
+    // strokes in the sky at a portrait field of view.
+    body.strip(80,1,(t,s)=>{
+      const u=1.75*(1-t),p=stalk(u)
+      p.x+=(s-.5)*.19*scale*(1-.58*t)
+      return [p,leaf,.69*(1-.54*t)*(1-T.MathUtils.smoothstep(u,.48,.84)),sway(u)]
+    })
     for(let i=0;i<16;i++){
       const u=i*.043, side=i%2?-1:1
       const p=stalk(u), wave=sway(u), a=i*2.4+phase
