@@ -14,9 +14,17 @@ Photograph two bronze otters from the one spot where their paws touch. Shine the
 
 [Play](https://autopoiesis.worldneverends.com/baylight/) · [Download the complete project](https://autopoiesis.worldneverends.com/downloads/baylight.zip) · [Read its agent file](games/baylight/AGENTS.md) · [Credits](games/baylight/game.json)
 
-### Give this to your agent
+### Baylight Create
 
-> Read https://autopoiesis.worldneverends.com/AGENTS.md and the Baylight notes it points to. Invent an original 3D game around an ordinary San Francisco object and one impossible ecological relationship. Use my connected World Never Ends tools if available. Build a playable offline game in a new folder, test it and leave an agent file for the next creator. Show me the game, rights and credits before publishing anything.
+[Copy the prompt](https://autopoiesis.worldneverends.com/#create) or [read the first step](create/START.md). If your agent can’t open links, attach the [starter ZIP](https://autopoiesis.worldneverends.com/create/baylight-create.zip). It opens the live San Francisco scene through the public World Never Ends SDK without a key. A saved frame and surface measurements let an agent without a browser contribute too.
+
+> Make a 3D game where a San Francisco landmark holds the clue to waking the Bay. Use World Never Ends for the visuals. You can reuse any world Yosun Chang has published.
+>
+> Resume from NEXT.md if present. Otherwise read START.md in the starter ZIP or https://autopoiesis.worldneverends.com/create/START.md
+>
+> Keep going one verified step at a time. Save your work and credits. Leave the next step in NEXT.md. Wait for my approval before sharing anything publicly.
+
+Follow the seven stages as far as you can. Another agent can resume from `NEXT.md` without the original chat. The starter streams a 3D scene. A finished collection entry embeds its assets and runs offline.
 
 ### Make a new entry
 
