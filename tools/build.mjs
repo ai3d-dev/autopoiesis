@@ -6,10 +6,11 @@ import {createHash} from 'node:crypto'
 import {resolve,dirname} from 'node:path'
 import {validateGame} from './validate.mjs'
 import {home,player} from '../site/home.mjs'
+import {starterArchive,starterFiles} from '../site/create.mjs'
 process.chdir(resolve(import.meta.dirname,'..'))
 const git=(...a)=>execFileSync('git',a,{encoding:'utf8'}).trim()
 const rev=git('rev-parse','HEAD')
-if(git('status','--porcelain','--untracked-files=all','--','games'))throw Error('Commit and review the exact game files before building the archive.')
+if(git('status','--porcelain','--untracked-files=all','--','games','create'))throw Error('Commit and review the game and starter files before building the archives.')
 const site='https://autopoiesis.worldneverends.com'
 const repo='https://github.com/ai3d-dev/autopoiesis'
 const root=resolve('.release')
@@ -23,6 +24,26 @@ function destination(path){
 const save=(path,data)=>writeFileSync(destination(path),data)
 const copy=(path,source=path)=>copyFileSync(source,destination(path))
 const digest=path=>createHash('sha256').update(readFileSync(path)).digest('hex')
+function archive(dir,revision,prefix,filename){
+ // A tree ID has no timestamp. Reuse the last change to this folder to keep
+ // each downloadable package stable across unrelated site releases.
+ const zip=destination(filename)
+ const stamp=git('show','-s','--format=%cI',revision)
+ execFileSync('git',['archive','--format=zip','--mtime='+stamp,'--prefix='+prefix+'/','-o',zip,revision+':'+dir],
+  {env:{...process.env,TZ:'UTC'}})
+ if(statSync(zip).size>25*1024**2)throw Error('Archive is too large.')
+ return digest(zip)
+}
+const starterRevision=git('log','-1','--format=%H','--','create')
+const tracked=git('ls-tree','-r',starterRevision+':create').split('\n').map(row=>{
+ const match=/^100644 blob [0-9a-f]+\t(.+)$/.exec(row)
+ if(!match)throw Error('Starter files must be regular files.')
+ return match[1]
+})
+if(tracked.length!==starterFiles.length||starterFiles.some(name=>!tracked.includes(name)))throw Error('Check the starter file list.')
+for(const name of starterFiles)copy('create/'+name)
+const starter={start:site+'/create/START.md',archive:site+starterArchive,revision:starterRevision,
+ sha256:archive('create',starterRevision,'baylight-create',starterArchive.slice(1))}
 const slugs=readdirSync('games').sort()
 if(!slugs.includes('baylight'))throw Error('The featured game is required.')
 slugs.splice(slugs.indexOf('baylight'),1);slugs.unshift('baylight')
@@ -38,24 +59,18 @@ const games=slugs.map(slug=>{
  }
  for(const file of ['AGENTS.md','game.json','cover.jpg'])copy(dir+'/'+file)
  copy('frames/'+slug+'.html',dir+'/index.html')
- const zip=destination('downloads/'+slug+'.zip')
- // A tree ID has no timestamp by itself. Use the game commit so a site-only
- // rebuild produces the same downloadable package and digest.
- const stamp=git('show','-s','--format=%cI',revision)
- execFileSync('git',['archive','--format=zip','--mtime='+stamp,'--prefix='+slug+'/','-o',zip,revision+':'+dir],
-  {env:{...process.env,TZ:'UTC'}})
- if(statSync(zip).size>25*1024**2)throw Error('Archive is too large.')
+ const archiveDigest=archive(dir,revision,slug,'downloads/'+slug+'.zip')
  const record={...entry,revision,play:site+'/'+slug+'/',agent:site+'/'+dir+'/AGENTS.md',
   manifest:site+'/'+dir+'/game.json',cover:site+'/'+dir+'/cover.jpg',source:repo+'/tree/'+revision+'/'+dir,
   download:site+'/downloads/'+slug+'.html',archive:site+'/downloads/'+slug+'.zip',
-  sha256:{game:digest(dir+'/index.html'),archive:digest(zip)}}
+  sha256:{game:digest(dir+'/index.html'),archive:archiveDigest}}
  save('players/'+slug+'.html',player(record))
  return record
 })
 for(const file of ['AGENTS.md','CONTRIBUTING.md','llms.txt','game.schema.json'])copy(file)
 for(const file of ['seed.svg','keepers.jpg','manrope.woff2','manrope-license.txt','site.css','home.js'])copy('assets/'+file,'site/assets/'+file)
 save('index.html',home(games))
-save('games.json',JSON.stringify({version:1,title:'Autopoiesis',revision:rev,agent:site+'/AGENTS.md',repository:repo,games},null,2)+'\n')
+save('games.json',JSON.stringify({version:1,title:'Autopoiesis',revision:rev,agent:site+'/AGENTS.md',repository:repo,starter,games},null,2)+'\n')
 save('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+[site+'/',...games.map(g=>g.play)].map(url=>'<url><loc>'+url+'</loc></url>').join('')+'</urlset>')
 save('robots.txt','User-agent: *\nAllow: /\nDisallow: /frames/\nSitemap: '+site+'/sitemap.xml\n')
 console.log('Release',rev,slugs.join(', '))

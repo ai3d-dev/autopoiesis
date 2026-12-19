@@ -1,3 +1,5 @@
+import {starterArchive} from './create.mjs'
+
 const escapeHTML=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 const repo='https://github.com/ai3d-dev/autopoiesis'
 const site='https://autopoiesis.worldneverends.com'
@@ -50,15 +52,37 @@ export function home(catalog){
 ${others.length?`<section class="library"><span class="eyebrow">More games</span><div class="grid">${others.map(g=>`<article><a href="/${g.slug}/"><img src="/games/${g.slug}/cover.jpg" loading="lazy" alt=""><h3>${escapeHTML(g.title)}</h3></a><p>${escapeHTML(g.description)}</p>${links(g)}</article>`).join('')}</div></section>`:''}
 <section id="create" class="create">
  <div class="pitch">
-  <div class="eyebrow">${star} For creators</div>
+  <div class="eyebrow">${star} Baylight Create</div>
   <h2>Leave a little<br>magic behind.</h2>
-  <p>Each game comes with a playable copy, its source and a letter to the next creator’s AI. Give the prompt to Claude, ChatGPT or your coding agent to invent another game in San Francisco.</p>
-  <a class="textlink" href="${repo}/blob/main/CONTRIBUTING.md">How to submit on GitHub ${arrow}</a>
+  <p>Start with a tap on the Ferry Building. World Never Ends supplies the 3D city. Follow seven stages to an offline game, or let another agent pick up where yours left off.</p>
  </div>
  <div class="prompt">
   <label for="prompt">A prompt for your agent</label>
-  <textarea id="prompt" rows="8" spellcheck="false">Read ${site}/AGENTS.md and ${first.agent} for inspiration. Invent a new 3D game in San Francisco around one tactile object and an impossible connection to the living Bay. Use my connected World Never Ends tools if available. Build a complete offline game, test it and leave an AGENTS.md for the next creator. Show me the files and credits before publishing anything.</textarea>
-  <div class="copyrow"><button class="button primary" id="copy">${copy} Copy prompt</button><span id="message" role="status"></span></div>
+  <textarea id="prompt" rows="10" spellcheck="false">Make a 3D game where a San Francisco landmark holds the clue to waking the Bay. Use World Never Ends for the visuals. You can reuse any world Yosun Chang has published.
+
+Resume from NEXT.md if present. Otherwise read START.md in the starter ZIP or ${site}/create/START.md
+
+Keep going one verified step at a time. Save your work and credits. Leave the next step in NEXT.md. Wait for my approval before sharing anything publicly.</textarea>
+  <div class="copyrow">
+   <button class="button primary" id="copy">${copy} Copy prompt</button>
+   <a class="button outline" href="${starterArchive}" download>${download} Starter ZIP</a>
+  </div>
+  <p class="hint"><span id="message" role="status">Paste the prompt into ChatGPT, Claude or your coding agent.</span> Attach the starter ZIP if your agent can’t open links.</p>
+ </div>
+ <div>
+  <details class="journey">
+   <summary>Explore the seven stages</summary>
+   <ol>
+    <li><b>Discover</b> Find a detail in a world you love.</li>
+    <li><b>Enter</b> Load the live scene and touch a surface.</li>
+    <li><b>Play</b> Make one gesture work from start to finish.</li>
+    <li><b>Surprise</b> Hide the clue in the shape of the place.</li>
+    <li><b>Transform</b> Let the gesture wake something alive.</li>
+    <li><b>Refine</b> Test a miss, a win and replay across devices.</li>
+    <li><b>Summit</b> Verify offline play and leave a gift for the next creator.</li>
+   </ol>
+  </details>
+  <div class="links"><a href="/create/START.md">Read the first step ${arrow}</a><a href="${repo}/blob/main/CONTRIBUTING.md">How to submit ${arrow}</a></div>
  </div>
 </section>
 <section class="archive">
@@ -82,5 +106,5 @@ export function player(g){
 <title>${escapeHTML(g.title)} · Autopoiesis</title>
 <meta property="og:image" content="${g.cover}"><meta property="og:description" content="${escapeHTML(g.description)}">
 <meta name="description" content="${escapeHTML(g.description)}"><link rel="icon" href="/assets/seed.svg"><link rel="stylesheet" href="/assets/site.css"></head>
-<body class="player"><iframe title="${escapeHTML(g.title)}" sandbox="allow-scripts${managed?' allow-popups allow-popups-to-escape-sandbox':''}" src="/frames/${g.slug}.html"></iframe><a href="/" class="return" aria-label="Return to Autopoiesis" title="Return to Autopoiesis"><img src="/assets/seed.svg" width="24" height="24" alt=""></a></body></html>`
+<body class="player"><iframe title="${escapeHTML(g.title)}" sandbox="allow-scripts${managed?' allow-popups allow-popups-to-escape-sandbox allow-downloads':''}" src="/frames/${g.slug}.html"></iframe><a href="/" class="return" aria-label="Return to Autopoiesis" title="Return to Autopoiesis"><img src="/assets/seed.svg" width="24" height="24" alt=""></a></body></html>`
 }
