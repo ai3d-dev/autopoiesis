@@ -1,3 +1,5 @@
+import {makeArt} from './projection-play.js'
+import {turn} from './app-turn.js'
 import * as T from 'three'
 import {makeRemix} from './remix.js'
 import {makeLagoon} from './lagoon.js'
@@ -92,6 +94,48 @@ function play({world,lagoonData,recipe,coord,rev}){
   lagoon.enter(order,true)
  }
  $('quickDuet').onclick=quickDuet
+ const art=makeArt(projection.art,sound,reduce)
+ let resume
+ function openArt(input){
+  // Pause the lagoon, including its gift and melody, while we paint.
+  const gift=phase==='gift'
+  const district=$('district').textContent,goal=$('goal').textContent,guide=$('guide').textContent
+  info.close()
+  clearInput()
+  resume=()=>{
+   if(!gift){reset();return}
+   $('district').textContent=district
+   world.lighting.apply({preset:'night',key:29,fill:61,horizon:'#344a6b',zenith:'#040e24',clouds:37,stars:56,bloom:109})
+   view.hidden=true;$('lagoon').hidden=false
+   phaseTo('gift',goal,guide)
+   openInfo('duet')
+  }
+  $('district').textContent='Ferry Building'
+  $('lagoon').hidden=true;view.hidden=false
+  showKeepers(false)
+  for(const item of living)item.root.visible=false
+  garden.root.visible=false
+  world.lighting.apply({preset:'night',key:14,fill:31,clouds:23,horizon:'#22395c',zenith:'#03091d',stars:72,bloom:107})
+  phaseTo('projection','Paint the Ferry Building','Drag the light or type a word')
+  art.start(input,gift?lagoon.gameSeed?.code:null)
+ }
+ function paintCity(dt){
+  c.position.set(0,25,140)
+  c.lookAt(0,23,0)
+  c.fov=fov(113,Math.min(202,Math.max(88,c.aspect*134)),140)
+  c.updateProjectionMatrix()
+  projection.update(0,0,0,null)
+  world.draw(art.update(dt))
+ }
+ $('artBack').onclick=()=>resume()
+ $('artDuet').onclick=()=>{
+  clearInput()
+  const gift=art.gift()
+  sound.start()
+  sound.chord(gift.notes.map(n=>[587.33,739.99,880][n]),.2,1.1)
+  lagoon.fromLight(gift)
+ }
+ $('quickArt').onclick=$('giftArt').onclick=()=>openArt()
  const seekText='Drag the camera or use the arrow keys'
  function reset(){
   if(info.open)info.close()
@@ -111,7 +155,7 @@ function play({world,lagoonData,recipe,coord,rev}){
   world.lighting.apply({preset:'night',tint:'#ffd7af',key:33,fill:81,bloom:96,azimuth:333,elevation:20,clouds:32,stars:17,horizon:'#385477',zenith:'#04152c'})
   phaseTo('seek','Join the two halves of the pearl',seekText)
   // A sandboxed frame may take focus only after the player interacts.
-  if(round>1||window===window.top)view.focus({preventScroll:true})
+  if(window===window.top||navigator.userActivation?.hasBeenActive)view.focus({preventScroll:true})
  }
  const scanText='Let the light rest on a sprout. Your first one chooses the tide.'
  const frameText='Drag or use the arrows to bring the gold buds together.'
@@ -211,12 +255,14 @@ function play({world,lagoonData,recipe,coord,rev}){
   if(pointer!=null)return
   view.setPointerCapture(e.pointerId)
   pointer=e.pointerId;px=e.clientX;py=e.clientY
+  if(phase==='projection')art.drag(e)
   if(phase==='scan')aim(e)
   view.focus({preventScroll:true})
  }
  view.onpointermove=e=>{
   if(phase==='scan'&&(e.pointerType==='mouse'||e.pointerId===pointer))aim(e)
   if(pointer!==e.pointerId)return
+  if(phase==='projection'){art.drag(e);return}
   const unit=5.1/Math.min(innerWidth,innerHeight)
   move((px-e.clientX)*unit,(e.clientY-py)*unit)
   px=e.clientX;py=e.clientY
@@ -226,6 +272,12 @@ function play({world,lagoonData,recipe,coord,rev}){
  addEventListener('blur',()=>{lagoon.clear();pointer=null;held.clear();lower(false)})
  addEventListener('keydown',e=>{
   if(info.open||e.metaKey||e.ctrlKey||e.altKey)return
+  if(phase==='projection'){
+   if($('artEditor').open||e.target===$('artWord'))return
+   if(e.code==='Escape')resume()
+   else if(e.code==='KeyM'&&!e.repeat)sound.toggle()
+   return
+  }
   if(e.code==='ShiftLeft'||e.code==='ShiftRight'){lower(true);return}
   if(e.target instanceof HTMLButtonElement&&['Space','Enter'].includes(e.code))return
   if(lagoon.active&&!['KeyR','KeyM'].includes(e.code)){lagoon.key(e);return}
@@ -247,6 +299,7 @@ function play({world,lagoonData,recipe,coord,rev}){
   $('how').hidden=!!remix;$('remix').hidden=remix!==true;$('parcel').hidden=remix!=='parcel'
   $('duet').hidden=remix!=='duet'
   $('playHere').hidden=!lagoon.gameSeed||lagoon.playing
+  $('quickArt').hidden=phase!=='seek'
   $('quickDuet').hidden=phase!=='seek'&&phase!=='won'
   $('copyArtifact').textContent='Copy 3D prompt'
   $('curiosity').open=false
@@ -426,6 +479,10 @@ function play({world,lagoonData,recipe,coord,rev}){
   const dt=Math.min(.14,(now-last)*.001||.016)
   last=now
   if(!info.open&&!document.hidden){
+   if(phase==='projection'){
+    paintCity(dt)
+    requestAnimationFrame(tick);return
+   }
    if(lagoon.active){
     if(phase==='reward'){
      time+=dt
@@ -459,6 +516,7 @@ function play({world,lagoonData,recipe,coord,rev}){
   requestAnimationFrame(tick)
  }
  reset()
- if(lagoon.direct)quickDuet()
+ if(turn?.prompt==='projection'||location.hash==='#projection')openArt(turn?.text)
+ else if(lagoon.direct)quickDuet()
  requestAnimationFrame(tick)
 }

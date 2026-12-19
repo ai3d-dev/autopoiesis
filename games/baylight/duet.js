@@ -41,6 +41,24 @@ export function parseReply(input,decode){
  return {gift,paths,guess}
 }
 
+// Links must supply the whole score. A bare code still works in the manual
+// paste box, but a truncated link must never switch to the tree's music.
+export function parseDuetTurn(text,decode){
+ const lines=text.trim().split(/\r?\n/)
+ let trail=''
+ if(lines.length===5){
+  const match=/^trail=([123]{1,5})$/.exec(lines.pop())
+  if(!match)return null
+  trail=match[1]
+ }
+ if(lines.length!==4||!/^(MOON|SUN|IRIS)-/i.test(lines[0]))return null
+ const music=lines.join('\n')
+ const parsed=parseReply(music,decode)
+ if(parsed?.guess==null||parsed.paths===tree)return null
+ return {gift:parsed.gift,music,trail}
+}
+
+export const keptTrail=history=>history.slice(-5).map(h=>h.tide+1).join('')
 export const scoreText=(code,paths)=>[code,...paths.map(p=>[p.rule,p.action,p.story].join(' | '))].join('\n')
 export function answer(notes,rule){
  return notes.map((note,i)=>(3+note+tones[rule[i]])%3)
@@ -75,5 +93,7 @@ export function invitation(code,creature,finish,history,mode=0,callback=''){
  const article=/^[aeiou]/i.test(finish)?'an':'a'
  return 'Play Baylight with me. My gift is '+code+', '+article+' '+finish+' '+creature+'.'+memory+carry+
   '\n'+moves[mode]+' Start with one short turn in San Francisco. End your first message with “Answer me here in chat. I’ll send the music for Baylight next.” Then wait for my answer.'+
-  '\n\nAfter I answer, it’s time for the music. '+musicRequest(code)
+  '\n\nIf World Never Ends is connected, use app_turn with app "baylight" and prompt "'+(mode===2?'swap':'duet')+'". Get the instructions without text first. After my answer, send the music through app_turn for '+code+
+  (trail.length?' with a fifth line trail='+keptTrail(history):'')+'. Show me the playable duet without revealing your prediction.'+
+  '\n\nIf app_turn is unavailable, send the music manually after my answer. '+musicRequest(code)
 }

@@ -1,6 +1,8 @@
 import {MathUtils,Vector2} from 'three'
 import {composeVisit} from './vendor/lagoon-player.mjs'
 import {moonlight} from './moonlight.js'
+import {turn} from './app-turn.js'
+import {parseDuetTurn} from './duet.js'
 import {makeDuet} from './duet-play.js'
 import {duetLights} from './duet-lights.js'
 import {chimes,house} from './lanterns.js'
@@ -39,8 +41,11 @@ export function makeLagoon({unpack,phaseTo,sound,reduce,fade,returnToBay,openInf
  const look=new Vector2(),offset=new Vector2()
  let world,lens,bells,lights,haven,loading,views,ready=false,active=false
  let at='',age=0,time=0,firstFrame=true,slow=0,density=1
- const direct=location.hash.startsWith('#duet=')&&decode(location.hash.slice(6))
- let incoming=direct||decode(location.hash.startsWith('#gift=')?location.hash.slice(6):'')
+ // An invalid turn still opens the duet screen, with the manual options.
+ let pending=['duet','swap'].includes(turn?.prompt)?parseDuetTurn(turn.text,decode):undefined
+ const shortcutGift=location.hash.startsWith('#duet=')&&decode(location.hash.slice(6))
+ const direct=pending!==undefined||!!shortcutGift
+ let incoming=pending?.gift||shortcutGift||decode(location.hash.startsWith('#gift=')?location.hash.slice(6):'')
  let gift,arrangement,step=0,misses=0,hover=-1,wind=0,spin=0,pointer,x,y,winding=false
  let destination=0,distance=0,previous=-1,edit=0
  const stages=['lagoon','inlet','roots','blossom','gallery','veil']
@@ -59,13 +64,15 @@ export function makeLagoon({unpack,phaseTo,sound,reduce,fade,returnToBay,openInf
   phaseTo(next,goal,guide)
   canvas.setAttribute('aria-label',goal+'. '+guide)
  }
- const focus=()=>{if(!$('info').open)canvas.focus({preventScroll:true})}
+ const focus=()=>{
+  if(!$('info').open&&(window===window.top||navigator.userActivation?.hasBeenActive))canvas.focus({preventScroll:true})
+ }
  function clear(){
   pointer=null;hover=-1;winding=false;held.clear()
   canvas.style.cursor=''
  }
  function reset(replay=false){
-  if(replay)incoming=null
+  if(replay){incoming=null;pending=undefined}
   duet.reset();lights?.reset()
   if(active)sound.lagoon(false)
   active=false;at=''
@@ -124,6 +131,17 @@ export function makeLagoon({unpack,phaseTo,sound,reduce,fade,returnToBay,openInf
    $('enter').disabled=true
   })
  }
+ function fromLight(next){
+  if(!active){
+   incoming=next
+   enter([],true)
+   return
+  }
+  gift=next
+  haven.lotus.set(gift.tide,gift.pattern)
+  present()
+  duet.invite()
+ }
  function arrive(){
   size();fade(.57)
   view.hidden=true;canvas.hidden=false
@@ -134,7 +152,10 @@ export function makeLagoon({unpack,phaseTo,sound,reduce,fade,returnToBay,openInf
   if(quick){
    wind=1
    present()
-   duet.invite()
+   if(pending!==undefined){
+    duet.fromApp(pending)
+    pending=undefined
+   }else duet.invite()
    return
   }
   set('arriving')
@@ -466,5 +487,5 @@ export function makeLagoon({unpack,phaseTo,sound,reduce,fade,returnToBay,openInf
   lens.prepare(true,t);world.draw(t)
   firstFrame=false
  }
- return {enter,reset,clear,tick,key,keyup,direct,get playing(){return duet.active},get voices(){return duet.voices},get quick(){return quick},get active(){return active},get gameSeed(){return gameSeed}}
+ return {enter,reset,clear,tick,key,keyup,direct,fromLight,get playing(){return duet.active},get voices(){return duet.voices},get quick(){return quick},get active(){return active},get gameSeed(){return gameSeed}}
 }
