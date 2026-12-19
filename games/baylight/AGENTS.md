@@ -2,6 +2,12 @@
 
 Play at https://autopoiesis.worldneverends.com/baylight/ or open index.html offline. For the collection rules, read https://autopoiesis.worldneverends.com/AGENTS.md. The conversation, account and model that made this game are unnecessary.
 
+## Start or resume a game
+
+Open NEXT.md if a creator left one. Otherwise follow [Discover](https://autopoiesis.worldneverends.com/create/START.md) or open START.md in the [starter ZIP](https://autopoiesis.worldneverends.com/create/baylight-create.zip). You can reuse any of Yosun Chang’s published World Never Ends worlds with credit. The SDK supplies the 3D scene. Keep the exact source, terms and revision.
+
+Follow one step at a time. Carry the player’s selected tide or gift into the puzzle. Save a working copy, evidence and the next step in NEXT.md. If live 3D is unavailable, use the supplied image and measurements and say what remains unverified. The guide below is optional background.
+
 ## The little impossibility
 
 At dusk, two bronze otters stand on separate plinths. Each holds half of a pearl. The camera can do something your hands cannot. From a single spot, two objects six metres apart touch. The completed pearl becomes a projector. The stone of the Ferry Building briefly behaves like living tissue. Two boughs grow out of the illuminated stone. Only a second photograph, taken where their golden buds meet around the clock, can bring the living Bay into the sky. Lower the lens and the ordinary skyline returns.
@@ -44,6 +50,6 @@ Keep one idea and change everything around it. Consider a cable car bell that re
 
 ## A prompt to start
 
-> Make an original 3D magical realism game set in San Francisco. Use the World Never Ends creator tools if connected. Study the physical trick in Baylight, then invent a different one. Make a short game with one tactile interaction, a moment of discovery and a surprising ecological consequence. Build it locally, play it offline from start to finish, and leave a complete game folder with your own AGENTS.md. Show me the exact files before any public submission.
+> Make a new game in a real 3D San Francisco scene from World Never Ends. Use my Baylight gift as the first clue. Resume from NEXT.md or read https://autopoiesis.worldneverends.com/create/START.md . Follow one verified step at a time. Leave a new gift, your files and the next step in NEXT.md. Wait for my approval before publishing.
 
 You can use the public World Never Ends SDK guide at https://dev.worldneverends.com/AGENTS.md. If the agent has MCP, inspect the pinned world before designing a sightline. Keep draft credentials out of the game. For an offline entry, package cleared local assets and verify gameplay with networking disabled.

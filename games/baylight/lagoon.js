@@ -26,13 +26,13 @@ export function makeLagoon({unpack,phaseTo,sound,reduce,fade,returnToBay,openInf
  const canvas=$('lagoon'),view=$('view'),score=$('score'),held=new Set()
  const city=$('district').textContent
  const originalArtifact=$('artifactPrompt').defaultValue
- const originalGame=$('prompt').defaultValue
+ let gameSeed=''
  const originalIdea=$('giftIdea').textContent
  function clearGift(){
   $('giftIdentity').hidden=true
   $('giftIdea').textContent=originalIdea
   $('artifactPrompt').value=originalArtifact
-  if(at==='give'||at==='gift'||at==='explore')$('prompt').value=originalGame
+  gameSeed=''
  }
  const look=new Vector2(),offset=new Vector2()
  let world,lens,bells,haven,loading,views,ready=false,active=false
@@ -174,8 +174,7 @@ export function makeLagoon({unpack,phaseTo,sound,reduce,fade,returnToBay,openInf
   $('giftIdea').textContent=$('parcelIdea').textContent=idea
   const spec='my Baylight gift ('+code+'), a clockwork lotus in '+finish.toLowerCase()+' enamel that opens to reveal a tiny '+creature.toLowerCase()+
    ' when the bells ring '+notes
-  const seed=spec+'. '+idea+' Turn the three notes into a clue the next player can discover'
-  $('prompt').value=originalGame.replace('a pocket mirror that steers a shoal of gold past the last ferry',seed)
+  gameSeed=spec+'. '+idea+' Turn the three notes into a clue the next player can discover'
   $('artifactPrompt').value=originalArtifact.split('Sculpt')[0]+'Sculpt '+spec+'. Show it open in a bay window above the water. Give it real hinges, a winding ring and three bells. Engrave the note sequence on the pedestal. Set close and distant viewpoints. Verify the sightlines. Use save_draft to create a new private draft and show me the preview. Keep it unpublished.'
  }
  function present(){
@@ -410,5 +409,5 @@ export function makeLagoon({unpack,phaseTo,sound,reduce,fade,returnToBay,openInf
   lens.prepare(true,t);world.draw(t)
   firstFrame=false
  }
- return {enter,reset,clear,tick,key,keyup,get active(){return active}}
+ return {enter,reset,clear,tick,key,keyup,get active(){return active},get gameSeed(){return gameSeed}}
 }

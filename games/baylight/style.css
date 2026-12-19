@@ -189,3 +189,12 @@ body:not([data-phase=seek]) #invitation{display:none}
  #composer #growDesign{font-size:11px;padding-inline:9px}
  #remix .choices,#parcel .choices{flex-direction:column;align-items:flex-start}
 }
+
+/* A creator can resume a later step with the same tide or gift. */
+.promptRow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:16px 0 9px;font-size:14px;font-weight:700}
+#progress{font:600 14px Manrope,sans-serif;border-radius:8px;border:1px solid #88d9c688;background:#0c303a;color:var(--tide);padding:9px 12px;cursor:pointer}
+#starter{border:1px solid #d5b27988;padding:11px 16px;border-radius:30px;font-weight:700;text-decoration:none}
+#starter:hover{background:#144142}
+#remix .handoff{font-size:13px;line-height:1.5}
+#progress:focus-visible,#starter:focus-visible{outline:2px solid var(--tide);outline-offset:3px}
+@media(max-width:540px){#starter{padding:10px 12px}}

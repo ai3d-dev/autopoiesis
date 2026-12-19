@@ -21,7 +21,13 @@ Choose **Leave a gift**, pick a creature, an enamel finish and three notes, then
 
 ## Make another game
 
-Give your coding agent [the game notes](AGENTS.md) and the [Autopoiesis repository](https://github.com/ai3d-dev/autopoiesis). Use the contribution guide and choose a fresh game folder. Choose **Make a game** after opening the lotus. The generated prompt carries your gift code, creature, finish and melody into a new game. The experiment succeeds when someone can play that game and use its ending to start another. The alternate keepsake prompt asks a connected World Never Ends agent to save a private 3D draft. Neither action sends your gift automatically.
+Choose **Remix Baylight** in Help, **Remix** after the photograph or **Make a game** after opening the lotus. The prompt carries your tide or the creature, enamel, melody and code of your gift.
+
+1. Start with **Discover** and copy the prompt to your AI. If the browser selects the text, use Copy on the selection.
+2. If your agent cannot open links, attach the [starter ZIP](https://autopoiesis.worldneverends.com/create/baylight-create.zip). The live 3D starter needs internet access. It also includes a saved scene and measured points for agents without a browser. Baylight itself plays offline.
+3. Each verified step leaves a working copy and a short NEXT.md. To change agents, bring those files and select the next step under **Start or resume**. The final step covers a separate offline game and a new gift.
+
+The [first step](https://autopoiesis.worldneverends.com/create/START.md) and [game notes](AGENTS.md) explain the handoff. Keep new work in its own folder. The optional 3D keepsake prompt asks a connected World Never Ends agent to save a private draft. Baylight never sends your gift automatically.
 
 From this directory, use Node 24 and npm. Install dependencies once. You can then disconnect, edit and rebuild.
 
@@ -43,7 +49,8 @@ The build verifies both scenes and their browser runtimes, then replaces `index.
 | [keepsake.js](keepsake.js) | Articulated lotus, enamel finishes and miniature sea creatures |
 | [moonlight.js](moonlight.js), [atmosphere.js](atmosphere.js), [skin.js](skin.js) | Mist, light shafts and surface detail |
 | [sound.js](sound.js) | Shutter clicks, waterfront ambience, whale calls and lantern notes |
-| [shell.html](shell.html), [style.css](style.css) | Interface, controls and remix prompts |
+| [shell.html](shell.html), [style.css](style.css) | Interface and controls |
+| [remix.js](remix.js) | Seven prompts for a tide or gift, with links to the starter |
 | [test.mjs](test.mjs) | Offline playthrough, reset, comparison and creator links |
 
 ## World and dependencies
