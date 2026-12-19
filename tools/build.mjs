@@ -7,6 +7,7 @@ import {resolve,dirname} from 'node:path'
 import {validateGame} from './validate.mjs'
 import {home,player} from '../site/home.mjs'
 import {starterArchive,starterFiles} from '../site/create.mjs'
+import {demoFiles} from '../site/demo.mjs'
 process.chdir(resolve(import.meta.dirname,'..'))
 const git=(...a)=>execFileSync('git',a,{encoding:'utf8'}).trim()
 const rev=git('rev-parse','HEAD')
@@ -69,6 +70,11 @@ const games=slugs.map(slug=>{
 })
 for(const file of ['AGENTS.md','CONTRIBUTING.md','llms.txt','game.schema.json'])copy(file)
 for(const file of ['seed.svg','keepers.jpg','manrope.woff2','manrope-license.txt','site.css','home.js'])copy('assets/'+file,'site/assets/'+file)
+for(const path of demoFiles.keys()){
+ const file='site'+path
+ if(statSync(file).size>25*1024**2)throw Error('Demo asset is too large: '+file)
+ copy(path.slice(1),file)
+}
 save('index.html',home(games))
 save('games.json',JSON.stringify({version:1,title:'Autopoiesis',revision:rev,agent:site+'/AGENTS.md',repository:repo,starter,games},null,2)+'\n')
 save('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+[site+'/',...games.map(g=>g.play)].map(url=>'<url><loc>'+url+'</loc></url>').join('')+'</urlset>')

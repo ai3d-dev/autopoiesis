@@ -64,3 +64,67 @@ test('the edge must preserve the reviewed HTML bytes',async()=>{
   assert.match((await request(path)).headers.get('cache-control'),/no-transform/)
  }
 })
+test('the site allows the demo without exposing any other media or changing game privileges',async()=>{
+ assert.match((await request('/')).headers.get('content-security-policy'),/media-src 'self';/)
+ assert.match((await request('/frames/baylight.html')).headers.get('content-security-policy'),/media-src data: blob:;/)
+ for(const [extension,type] of [['mp4','video/mp4'],['vtt','text/vtt; charset=utf-8'],['jpg','image/jpeg']]){
+  const path='/assets/pass-the-brush.'+extension
+  const res=await request(path)
+  assert.equal(await res.text(),path)
+  assert.equal(res.headers.get('content-type'),type)
+  assert.equal(res.headers.get('x-content-type-options'),'nosniff')
+  assert.equal((await request(path,'HEAD')).body,null)
+  assert.equal((await request(path,'POST')).status,405)
+ }
+ assert.equal((await request('/assets/other.mp4')).status,404)
+})
+test('video probes, seeking and suffix ranges also work when the binding returns the full file',async()=>{
+ const url='https://autopoiesis.worldneverends.com/assets/pass-the-brush.mp4'
+ const content='0123456789'
+ for(const [range,status,expected,body] of [
+  ['bytes=0-1',206,'bytes 0-1/10','01'],['bytes=0-',206,'bytes 0-9/10',content],
+  ['bytes=6-',206,'bytes 6-9/10','6789'],['bytes=7-20',206,'bytes 7-9/10','789'],
+  ['bytes=-3',206,'bytes 7-9/10','789'],['bytes=10-',416,'bytes */10',''],
+  ['bytes=7-3',416,'bytes */10',''],['bytes=-0',416,'bytes */10','']
+ ]){
+  for(const headers of [{},{'Content-Length':'10'}]){
+   const res=await worker.fetch(new Request(url,{headers:{Range:range}}),{ASSETS:{fetch:async req=>{
+    assert.equal(req.headers.get('Range'),range)
+    return new Response(content,{headers})
+   }}})
+   assert.equal(res.status,status,range)
+   assert.equal(res.headers.get('Accept-Ranges'),'bytes')
+   assert.equal(res.headers.get('Content-Range'),expected)
+   assert.equal(res.headers.get('Content-Length'),String(body.length))
+   assert.equal(await res.text(),body)
+  }
+ }
+})
+test('already partial and unsatisfiable video responses pass through with their status',async()=>{
+ for(const [status,range,expected,body] of [[206,'bytes=2-4','bytes 2-4/10','234'],[416,'bytes=11-','bytes */10','']]){
+  const req=new Request('https://autopoiesis.worldneverends.com/assets/pass-the-brush.mp4',{headers:{Range:range}})
+  const res=await worker.fetch(req,{ASSETS:{fetch:async()=>new Response(body,{status,headers:{'Content-Range':expected}})}})
+  assert.equal(res.status,status)
+  assert.equal(res.headers.get('Content-Range'),expected)
+  assert.equal(await res.text(),body)
+ }
+})
+test('seeking with a stale validator restarts the movie instead of splicing different edits',async()=>{
+ for(const [validator,expected] of [['"current"',206],['"old"',200]]){
+  const req=new Request('https://autopoiesis.worldneverends.com/assets/pass-the-brush.mp4',{headers:{Range:'bytes=2-','If-Range':validator}})
+  const res=await worker.fetch(req,{ASSETS:{fetch:async()=>new Response('0123',{headers:{ETag:'"current"'}})}})
+  assert.equal(res.status,expected)
+  assert.equal(await res.text(),expected===206?'23':'0123')
+ }
+})
+test('a two-byte probe needs only the beginning of a sized asset',async()=>{
+ let cancelled=false
+ const stream=new ReadableStream({
+  start(controller){controller.enqueue(Uint8Array.of(1,2,3))},
+  cancel(){cancelled=true}
+ })
+ const req=new Request('https://autopoiesis.worldneverends.com/assets/pass-the-brush.mp4',{headers:{Range:'bytes=0-1'}})
+ const res=await worker.fetch(req,{ASSETS:{fetch:async()=>new Response(stream,{headers:{'Content-Length':'10000000'}})}})
+ assert.deepEqual(await res.bytes(),Uint8Array.of(1,2))
+ assert.equal(cancelled,true)
+})
