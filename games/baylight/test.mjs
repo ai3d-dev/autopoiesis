@@ -146,7 +146,12 @@ try{
   await page.locator('.comparing').waitFor({state:'detached'})
   await page.locator('#create').click()
   await verifyLinks(page)
-  assert.match(await page.locator('#prompt').inputValue(),/github.com\/ai3d-dev\/autopoiesis/)
+  const starter=page.locator('#starter')
+  assert.equal(await starter.getAttribute('href'),collection+'create/baylight-create.zip')
+  assert.equal(await starter.getAttribute('target'),'_blank')
+  assert.match(await starter.getAttribute('rel'),/noopener/)
+  assert.match(await page.locator('#prompt').inputValue(),/World Never Ends.*Yosun Chang.*create\/START[.]md/)
+  assert.equal(await page.locator('#progress').inputValue(),'Discover')
   assert.ok((await page.locator('#prompt').inputValue()).includes(seed))
   await page.locator('summary').click()
   assert.match(await page.locator('#artifactPrompt').inputValue(),/WorldNeverEnds MCP/)
@@ -222,7 +227,17 @@ try{
   assert.match(await page.locator('#prompt').inputValue(),/new gift.*offline.*AGENTS[.]md/)
   assert.match(await page.locator('#artifactPrompt').inputValue(),/creator_guide.*save_draft/)
   assert.match(await page.locator('#artifactPrompt').inputValue(),/WorldNeverEnds MCP.*3 · 2 · 3/)
-  assert.match(await page.locator('#prompt').inputValue(),/3 · 2 · 3/)
+  for(const name of ['Enter','Play','Surprise','Transform','Refine','Summit']){
+   await page.locator('#progress').selectOption(name)
+   const prompt=await page.locator('#prompt').inputValue()
+   assert.ok(prompt.includes(collection+'create/steps/'+name.toLowerCase()+'.md'))
+   assert.ok(prompt.includes(code))
+   assert.match(prompt,/3 · 2 · 3/)
+   assert.match(prompt,/NEXT[.]md.*approval/)
+   assert.doesNotMatch(prompt,/save_draft/)
+  }
+  assert.match(await page.locator('#prompt').inputValue(),/github.com\/ai3d-dev\/autopoiesis/)
+  assert.match(await page.locator('#artifactPrompt').inputValue(),/WorldNeverEnds MCP.*save_draft/)
   await click('close')
   await click('back')
   await phase('gift')
@@ -236,6 +251,8 @@ try{
   await phase('won')
   await click('create')
   assert.equal(await page.locator('#giftIdentity').isVisible(),false)
+  assert.equal(await page.locator('#progress').inputValue(),'Discover')
+  assert.ok(!(await page.locator('#prompt').inputValue()).includes(code))
   assert.ok((await page.locator('#prompt').inputValue()).includes(seed))
   await click('close')
   await page.locator('#replay').click()
@@ -262,7 +279,7 @@ try{
  await embedded.route('https://gallery.test/',route=>route.fulfill({
   contentType:'text/html',
   headers:{'Permissions-Policy':'clipboard-write=()'},
-  body:'<iframe src="/game" width="930" height="620" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>'
+  body:'<iframe src="/game" width="930" height="620" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads"></iframe>'
  }))
  const body=await readFile(gameURL,'utf8')
  await embedded.route('https://gallery.test/game',route=>route.fulfill({contentType:'text/html',body}))
@@ -280,6 +297,9 @@ try{
  await frame.locator('#copy').click()
  await frame.getByText('Use Copy on the selection').waitFor()
  assert.ok(await frame.locator('#prompt').evaluate(e=>e.selectionStart===0&&e.selectionEnd===e.value.length))
+ await frame.locator('#progress').selectOption('Enter')
+ await frame.getByText('Copy game prompt').waitFor()
+ assert.match(await frame.locator('#prompt').inputValue(),/steps\/enter[.]md/)
  await embedded.close()
  console.log('Sandboxed remix dialog and manual copy passed')
 }finally{await browser.close()}

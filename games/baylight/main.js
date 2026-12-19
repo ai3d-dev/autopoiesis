@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {makeRemix} from './remix.js'
 import {makeLagoon} from './lagoon.js'
 import {composeVisit} from './vendor/player.mjs'
 import {makeBoughs,dialY,tides} from './boughs.js'
@@ -40,7 +41,7 @@ function play({world,lagoonData,recipe,coord,rev}){
  s.add(garden.root,...living.map(item=>item.root))
  const memories=new Set()
  let chosen=-1
- const defaultPrompt=$('prompt').defaultValue
+ const showPrompt=makeRemix($('progress'),$('prompt'),$('copy'))
  const framing=()=>phase==='frame'||phase==='aligned'
  const guardians=new T.Group()
  const pearlParts=[]
@@ -118,7 +119,6 @@ function play({world,lagoonData,recipe,coord,rev}){
   lagoon.reset(round>0);order.length=0
   pointer=null;held.clear();miss=0;still=0
   compare=false;chosen=-1;sound.reset()
-  $('prompt').value=defaultPrompt
   $('sealMeter').removeAttribute('data-tide')
   projection.reset(round)
   garden.bindRoots(...projection.sideRoots())
@@ -182,7 +182,6 @@ function play({world,lagoonData,recipe,coord,rev}){
   if(count===1){
    chosen=i
    $('sealMeter').dataset.tide=tides[i].name
-   $('prompt').value=defaultPrompt.replace(tides[1].seed,tides[i].seed)
   }
   $('guide').textContent='Follow the light to the remaining sprouts.'
   $('sealMeter').children[i].classList.add('lit')
@@ -265,7 +264,7 @@ function play({world,lagoonData,recipe,coord,rev}){
   held.clear();pointer=null;lower(false)
   lagoon.clear()
   $('how').hidden=!!remix;$('remix').hidden=remix!==true;$('parcel').hidden=remix!=='parcel'
-  $('copy').textContent='Copy game prompt'
+  if(remix===true)showPrompt(lagoon.gameSeed||(tides[chosen]??tides[1]).seed)
   $('copyArtifact').textContent='Copy 3D prompt'
   $('curiosity').open=false
   if(!info.open)info.showModal()
@@ -426,7 +425,6 @@ function play({world,lagoonData,recipe,coord,rev}){
  }
  function won(){
   const tide=tides[chosen]
-  $('prompt').value=defaultPrompt.replace(tides[1].seed,tide.seed)
   $('souvenir').textContent=tide.name+'  ·  '+memories.size+' of 3 tides seen'
   phaseTo('won','The Bay is breathing',tide.story+(memories.size===3?' You’ve found all three tides.':' A song is coming from inside the tree.'))
   view.focus({preventScroll:true})

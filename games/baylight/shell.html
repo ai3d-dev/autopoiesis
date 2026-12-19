@@ -62,6 +62,7 @@
 <nav class="tiny" aria-label="Explore Autopoiesis">
  <a target="_blank" rel="noopener noreferrer" href="https://autopoiesis.worldneverends.com/">Autopoiesis ↗</a>
  <a target="_blank" rel="noopener noreferrer" href="https://autopoiesis.worldneverends.com/games/baylight/AGENTS.md">Agent guide ↗</a>
+ <a target="_blank" rel="noopener noreferrer" href="https://github.com/ai3d-dev/autopoiesis/tree/main/games/baylight">Source ↗</a>
 </nav>
 <div id="how"><h2>A trick of perspective</h2>
 <p>Two bronze otters guard a broken pearl. They stand at different distances. Move your camera until their paws meet in the viewfinder, then press the shutter.</p><p>Sweep the light over the Ferry Building. Hold it where the roots glow. The first root chooses which of three tides will visit. Try a different first root when you return.</p>
@@ -89,11 +90,12 @@
 <div id="remix" hidden><h2>Grow another mystery</h2>
 <div id="giftIdentity" hidden><span id="giftName"></span><span id="giftNotes" class="tiny"></span></div>
 <p id="giftIdea">What else could a photograph wake in San Francisco?</p>
-<p><b>Can one game give birth to another?</b> That’s the experiment behind Autopoiesis. Your agent can turn this ending into a playable mystery, then leave a gift for the next player’s AI.</p>
-<p class="handoff">Paste this prompt into a coding agent with file and browser access.</p>
-<textarea readonly id="prompt" aria-label="Game remix prompt" rows="4">Read https://autopoiesis.worldneverends.com/AGENTS.md and games/baylight/AGENTS.md in https://github.com/ai3d-dev/autopoiesis. Make a new 3D game in a different San Francisco neighborhood. Begin with a pocket mirror that steers a shoal of gold past the last ferry. Invent a tactile spatial puzzle and a living secret revealed by light. If WorldNeverEnds MCP is connected, use creator_guide and inspect the pinned San Francisco scene at 1,3 for inspiration. Keep the city’s source credit and revision. End with a new gift and a prompt the player can pass to another agent. Build a separate games/&lt;new-slug&gt;/ folder with a playable offline index.html, game.json, cover.jpg, source, credits and an AGENTS.md that invites another player’s AI to grow the next game. Test a miss, a win and replay with mouse and touch. Show me the preview and files before any GitHub push, pull request or publication. Wait for my approval.</textarea>
+<p>World Never Ends supplies the 3D city. Your AI can start with one clue and leave a playable game for the next creator.</p>
+<div class="promptRow"><label for="progress">Start or resume</label><select id="progress"></select></div>
+<textarea readonly id="prompt" aria-label="Game remix prompt" rows="5"></textarea>
 <div class="choices"><button id="copy" data-field="prompt">Copy game prompt</button>
-<a target="_blank" rel="noopener noreferrer" href="https://github.com/ai3d-dev/autopoiesis/tree/main/games/baylight">Game source ↗</a></div>
+<a id="starter" target="_blank" rel="noopener noreferrer" href="https://autopoiesis.worldneverends.com/create/baylight-create.zip">Starter ZIP ↓</a></div>
+<p class="handoff">Paste this prompt into your AI. If it can’t open links, attach the ZIP. To switch agents, bring your files and NEXT.md.</p>
 <details id="curiosity">
  <summary>Create a 3D keepsake instead</summary>
  <p>Connect World Never Ends in Claude or ChatGPT. Paste this prompt to sculpt a private 3D world you can explore and edit.</p>

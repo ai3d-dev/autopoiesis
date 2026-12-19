@@ -83,6 +83,11 @@
         "model": "gpt-6.3-astra",
         "role": "Designed the gift handoff, story ideas and agent prompts.",
         "totalTokens": 2347132
+      },
+      {
+        "name": "OpenAI Codex",
+        "model": "gpt-6.3-astra",
+        "role": "Integrated seven resumable Create prompts with Baylight’s tides, gifts and World Never Ends starter."
       }
     ],
     "year": 2026
