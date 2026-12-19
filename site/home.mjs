@@ -12,6 +12,15 @@ const copy=icon('<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5
 function links(g) {
  return `<div class="links"><a href="${g.agent}">Agent file ${arrow}</a><a href="${g.source}">Source ${arrow}</a><a href="${g.download}" download>Offline game ${download}</a></div>`
 }
+const question='Can a game give birth to another?'
+const experiment='Play Baylight in a magical San Francisco. Give your AI agent the gift you find, turn its song into the first clue of a new 3D game and leave a gift for the next player.'
+const cycle=[
+ ['Play',play],
+ ['Discover',icon('<circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5M8 10.5h5m-2.5-2.5v5"/>')],
+ ['Give',icon('<path d="M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C2 8 5 1 8 3c2 1 4 5 4 5Zm0 0c10 0 7-7 4-5-2 1-4 5-4 5Z"/>')],
+ ['Create',star],
+ ['Pass it on',icon('<path d="M4 21v-3c0-5 3-9 9-9h1V3l8 8-8 8v-6h-1c-4 0-7 3-9 8Z"/>')]
+]
 export function home(catalog){
  const [first,...others]=catalog
  const title=escapeHTML(first.title)
@@ -20,12 +29,12 @@ export function home(catalog){
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Autopoiesis · Magic Realism Games in GPT-6.3 Astra San Francisco</title>
-<meta name="description" content="Play Baylight and make your own 3D game in San Francisco. Explore the agent files, source and playable archive from World Never Ends.">
+<title>Autopoiesis · ${question}</title>
+<meta name="description" content="${experiment}">
 <meta name="theme-color" content="#071421">
 <link rel="canonical" href="${site}/">
-<meta property="og:title" content="Autopoiesis · Magic realism games in San Francisco">
-<meta property="og:description" content="${description}">
+<meta property="og:title" content="Autopoiesis · ${question}">
+<meta property="og:description" content="${experiment}">
 <meta property="og:image" content="${first.cover}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="${site}/">
@@ -41,20 +50,28 @@ export function home(catalog){
   <a class="brand" href="/"><img src="/assets/seed.svg" width="42" height="42" alt="">Autopoiesis</a>
   <nav aria-label="Collection"><a href="/AGENTS.md">Agent guide</a><a class="git" href="${repo}">GitHub ${arrow}</a><a class="submit" href="${repo}/blob/main/CONTRIBUTING.md">Submit a game ${arrow}</a></nav>
  </header>
- <div class="intro">
-  <div class="eyebrow"><b></b>San Francisco &nbsp; / &nbsp; Ferry Building</div>
-  <h1>${title}</h1>
-  <p>${description}</p>
-  <div class="actions"><a class="button primary" href="/${first.slug}/">${play} Play ${title}</a><a class="button outline" href="#create">${star} Make a game</a></div>
+ <div class="overture">
+  <div class="intro">
+   <div class="eyebrow"><b></b>A San Francisco experiment</div>
+   <h1>Can a game <br>give birth to <br><em>another?</em></h1>
+   <p>Find a gift in ${title}. Give it to your AI agent and turn its three-note song into the first clue of a new 3D game. Leave a gift for the next player.</p>
+   <div class="actions"><a class="button primary" href="/${first.slug}/">${play} Play ${title}</a><a class="button outline" href="#create">${star} Join the experiment</a></div>
+  </div>
+  <div class="seed">
+   <div class="eyebrow">Generation 0 · The first seed</div>
+   <a href="#baylight">${title} ${icon('<path d="M12 4v15m-6-6 6 6 6-6"/>')}</a>
+  </div>
  </div>
- <div class="footline"><span>Magic realism games in GPT-6.3 Astra San Francisco</span><a href="https://worldneverends.com/go/1,3?rev=${first.world.rev}">World Never Ends ${arrow}</a></div>
+ <ol class="cycle" aria-label="How each game leads to the next">${cycle.map(([word,mark])=>`<li>${mark}${word}</li>`).join('')}</ol>
 </section>
 ${others.length?`<section class="library"><span class="eyebrow">More games</span><div class="grid">${others.map(g=>`<article><a href="/${g.slug}/"><img src="/games/${g.slug}/cover.jpg" loading="lazy" alt=""><h3>${escapeHTML(g.title)}</h3></a><p>${escapeHTML(g.description)}</p>${links(g)}</article>`).join('')}</div></section>`:''}
 <section id="create" class="create">
  <div class="pitch">
   <div class="eyebrow">${star} Baylight Create</div>
-  <h2>Leave a little<br>magic behind.</h2>
-  <p>Start with a tap on the Ferry Building. World Never Ends supplies the 3D city. Follow seven stages to an offline game, or let another agent pick up where yours left off.</p>
+  <h2>How many generations can grow from one gift?</h2>
+  <p>In Autopoiesis, each game holds the beginnings of the next. A tiny whale sings three notes in ${title}. In your game, could its song guide a lost ferry through the fog?</p>
+  <p>Open the lotus in <a href="/${first.slug}/">${title}</a> and choose <strong>Make a game</strong>. Paste the prompt into your coding agent. It includes your creature, its song and an idea for your next game.</p>
+  <p>Starting from scratch? Use the <a href="#prompt">starter prompt</a>. World Never Ends supplies the 3D city. <a href="${repo}/blob/main/CONTRIBUTING.md">Submit your game on GitHub</a> with its source and a guide for the next creator’s AI.</p>
  </div>
  <div class="prompt">
   <label for="prompt">A prompt for your agent</label>
@@ -85,11 +102,12 @@ Keep going one verified step at a time. Save your work and credits. Leave the ne
   <div class="links"><a href="/create/START.md">Read the first step ${arrow}</a><a href="${repo}/blob/main/CONTRIBUTING.md">How to submit ${arrow}</a></div>
  </div>
 </section>
-<section class="archive">
+<section class="archive" id="baylight">
  <div class="still"><img loading="lazy" src="/assets/keepers.jpg" alt="Two bronze sea otters hold the halves of a glowing pearl."></div>
- <div><div class="eyebrow">The game archive</div>
+ <div><div class="eyebrow">Generation 0 · Ferry Building</div>
   <h2>Inside ${title}</h2>
-  <p>See how a photograph brings two otters together across six metres, then try the same trick at the scale of a clock tower. The project includes the 3D city, projection masks generated at runtime, sound, source files and build instructions.</p>
+  <p>${description}</p>
+  <p>Explore this world of magical realism in <a href="https://worldneverends.com/go/1,3?rev=${first.world.rev}">GPT-6.3 Astra San Francisco ${arrow}</a> from World Never Ends. The archive includes the playable game, 3D city, projection lighting, sound, source and a guide for the next creator’s AI.</p>
   <a class="button outline" href="/downloads/${first.slug}.zip" download>${download} Download project</a>
   ${links(first)}
   <p class="credit">${escapeHTML(first.credit)} <a href="/games/${first.slug}/game.json">Full credits</a></p>

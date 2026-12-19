@@ -6,6 +6,20 @@ import {starterArchive} from '../site/create.mjs'
 
 const game={slug:'baylight',title:'Baylight',description:'A story',credit:'Author',world:{rev:'a'.repeat(40)}}
 
+test('Autopoiesis introduces the experiment and connects play, gifts and creation',()=>{
+ const html=home([game])
+ const stage=html.match(/<section class="stage"[\s\S]*?<\/section>/)[0]
+ assert.match(stage.replace(/<[^>]+>/g,''),/Can a game give birth to another\?/)
+ assert.match(stage,/Generation 0/)
+ assert.match(stage,/gift.*AI agent.*next player/)
+ assert.match(stage,/href="\/baylight\/">.*Play Baylight/)
+ assert.match(stage,/href="#create">.*Join the experiment/)
+ for(const [,anchor] of html.matchAll(/href="#([^"]+)"/g))assert.ok(html.includes('id="'+anchor+'"'))
+ assert.match(html,/Open the lotus.*Make a game/)
+ assert.match(html,/og:title.*Can a game give birth to another\?/)
+ assert.match(html,/og:description.*AI agent.*gift/)
+})
+
 test('Create offers the same resumable prompt in the browser and repository, with a ZIP fallback',()=>{
  const html=home([game])
  const prompt=html.match(/<textarea id="prompt"[^>]*>([^<]+)<\/textarea>/)[1]
