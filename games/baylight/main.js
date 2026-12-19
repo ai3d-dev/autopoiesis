@@ -264,10 +264,11 @@ function play({world,lagoonData,recipe,coord,rev}){
   held.clear();pointer=null;lower(false)
   lagoon.clear()
   $('how').hidden=!!remix;$('remix').hidden=remix!==true;$('parcel').hidden=remix!=='parcel'
-  if(remix===true)showPrompt(lagoon.gameSeed||(tides[chosen]??tides[1]).seed)
   $('copyArtifact').textContent='Copy 3D prompt'
   $('curiosity').open=false
   if(!info.open)info.showModal()
+  // Scroll a visible textarea so a previous manual copy can't hide the new clue.
+  if(remix===true)showPrompt(lagoon.gameSeed||(tides[chosen]??tides[1]).seed)
   info.scrollTop=0
  }
  $('help').onclick=()=>openInfo(false)

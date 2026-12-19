@@ -18,6 +18,7 @@ export function makeRemix(select,field,copy){
   field.value=start+' '+task+' Begin with '+seed+'.\n\n'+
    'Use World Never Ends for the visuals. Reuse any of Yosun Chang’s published worlds with credit. Read '+path+'.md in the starter or https://autopoiesis.worldneverends.com/create/'+path+'.md\n\n'+
    'Resume from NEXT.md if present. Continue one verified step at a time. Save the next step in NEXT.md. Leave a new gift and an offline game with AGENTS.md when ready. Show me the files and wait for my approval before any public push, PR or publication.'
+  field.setSelectionRange(0,0)
   field.scrollTop=0
   copy.textContent='Copy game prompt'
  }
