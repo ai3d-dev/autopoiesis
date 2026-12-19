@@ -1,21 +1,27 @@
 # Baylight
 
-Two bronze otters stand six metres apart. A photograph can close the distance. One photograph can bring their paws together. A second can change the tide.
+Two bronze otters stand six metres apart. A photograph can bring their paws together. A second opens a way into the Lantern Lagoon.
 
 ## Play
 
-Open [index.html](index.html) in a recent WebGL 2 browser. It includes the city, geometry, lighting, typography and audio. The puzzle works offline.
+Open [index.html](index.html) in a recent WebGL 2 browser. Both worlds and their sound are built in. The entire game works offline.
 
 1. Drag the camera or use the arrow keys until the pearl halves meet. Click the shutter or press Space.
 2. Rest the light over each sprout on the building. The first sprout chooses the tide.
 3. Drag again to bring both pairs of buds together around the clock. Hold Shift or **Hold to peek** to see the tower without the branches. Release and take the second photograph.
-4. Look around. Hold Space or **Hold to compare** to lower the lens. Press R to restart or M to mute. Choose another first sprout to see a different tide and change the seed in **Remix Baylight**.
+4. Hold Space or **Hold to compare** to lower the lens. Choose **Enter the tree** or press Enter.
+5. Watch the three hanging lanterns light up. Repeat the tune by tapping them or pressing 1, 2 and 3 in the order you saw. Count the pearls on each lantern if you’re playing muted.
+6. Hold the lotus or press and hold Space to wind it open. Drag to turn the keepsake. Choose **Explore** to look around by dragging and fly by scrolling or using the arrows.
 
-The game remembers which tides you found while the page is open. Everything resets on reload.
+Press M to mute or R to restart. Try a different first sprout to see another tide and change the seed in **Remix**. The game remembers the tides you’ve seen until you reload.
+
+## Pass a keepsake to a friend
+
+Choose **Leave a gift**, pick a creature, an enamel finish and three notes, then select **Seal & share**. Send the short code. The hosted edition also provides a link. A friend with an offline copy can open **?**, enter the code and select **Use code**. The gift travels in the code itself. There’s no account, shared inbox or server save.
 
 ## Make another game
 
-Give your coding agent [the game notes](AGENTS.md) and the [Autopoiesis repository](https://github.com/ai3d-dev/autopoiesis). Use the repository’s contribution guide for a new game and choose a fresh game folder. The **Remix Baylight** dialog also offers a prompt for a separate World Never Ends 3D draft.
+Give your coding agent [the game notes](AGENTS.md) and the [Autopoiesis repository](https://github.com/ai3d-dev/autopoiesis). Use the contribution guide and choose a fresh game folder. **Remix this gift** includes your creature, finish and melody in two prompts. One starts a new game. The other starts a private World Never Ends 3D draft.
 
 From this directory, use Node 24 and npm. Install dependencies once. You can then disconnect, edit and rebuild.
 
@@ -25,7 +31,7 @@ npm run build
 npm test
 ```
 
-The build verifies the pinned scene and browser runtime, then replaces `index.html`. The test plays the whole game offline with Chrome using mouse, keyboard and touch input. Set `BROWSER_PATH` to the path of a Chromium executable if Chrome is unavailable.
+The build verifies both scenes and their browser runtimes, then replaces `index.html`. The test plays the game offline with Chrome using mouse, keyboard and touch input. Set `BROWSER_PATH` to the path of a Chromium executable if Chrome is unavailable.
 
 | File | What to change |
 | --- | --- |
@@ -33,14 +39,18 @@ The build verifies the pinned scene and browser runtime, then replaces `index.ht
 | [otter.js](otter.js) | Sculpted guardians and the pearl at each model’s local origin |
 | [light.js](light.js) | Projector, receiver masks, growing roots, light pulses and aiming |
 | [tree.js](tree.js), [whale.js](whale.js), [estuary.js](estuary.js) | The tidal cypress, swimming whale, jellyfish, hanging flowers and drifting plankton |
-| [sound.js](sound.js) | Synthesized tones, shutter clicks, lens movements and whale calls |
+| [lagoon.js](lagoon.js), [lanterns.js](lanterns.js) | Lagoon journey, suspended lanterns, melody and gift codes |
+| [keepsake.js](keepsake.js) | Articulated lotus, enamel finishes and miniature sea creatures |
+| [moonlight.js](moonlight.js), [atmosphere.js](atmosphere.js), [skin.js](skin.js) | Mist, light shafts and surface detail |
+| [sound.js](sound.js) | Shutter clicks, waterfront ambience, whale calls and lantern notes |
 | [shell.html](shell.html), [style.css](style.css) | Interface, controls and remix prompts |
 | [test.mjs](test.mjs) | Offline playthrough, reset, comparison and creator links |
 
 ## World and dependencies
 
-The scene is [San Francisco • Ferry Building to Golden Gate](https://worldneverends.com/go/1,3?rev=edb277d6bf55faee8e2ca513f1fe712166a32ce5) by Yosun Chang with OpenAI Codex, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This adaptation adds a perspective puzzle, projection lighting, original sculptures, animated marine life, a tidal cypress and sound. The original recipe and its complete citation travel with the game.
+The waterfront comes from [San Francisco • Ferry Building to Golden Gate](https://worldneverends.com/go/1,3?rev=edb277d6bf55faee8e2ca513f1fe712166a32ce5) by Yosun Chang with OpenAI Codex, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This adaptation adds projection lighting, sculptures, animated marine life, a tidal cypress and sound. The second world adapts the procedural artwork *Hometree • The Lantern Lagoon*. See [game.json](game.json) for credits.
 
 - `vendor/sf.json.gz` contains the recipe, coordinate, revision and indexed geometry generated with Sculta 0.4.7. Decompress it with gzip to inspect the JSON. The geometric buffers use base64-encoded typed arrays.
 - `vendor/player.mjs` is the compiled World Never Ends browser dependency. It assembles the precomputed scene, resolves anchors and computes projection masks. The imported Three.js version must match the game’s. The [public SDK guide](https://dev.worldneverends.com/llms.txt) explains how to inspect other worlds. A different building requires a new projection calibration, camera positions and tests.
+- `vendor/lagoon.json.gz` contains compiled geometry, materials, lighting and camera views. Its separate World Never Ends renderer, `vendor/lagoon-player.mjs`, handles the water while the waterfront keeps its original projection calibration.
 - [NOTICES.txt](NOTICES.txt) includes the source credit and the Three.js, Manrope and IBM Plex Mono notices. Preserve the applicable credits, source links and notices in derivatives.

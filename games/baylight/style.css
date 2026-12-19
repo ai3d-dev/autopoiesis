@@ -107,3 +107,57 @@ body[data-phase=won] footer{bottom:2.6vh}
 dialog nav,dialog .choices{overflow-wrap:anywhere}
 @media(max-width:360px){[data-phase=won] #end button{padding:12px 8px;font-size:11px}}
 [data-phase=won] #guide{padding-inline:12px}
+
+/* The camera folds away inside the tree. */
+#voyage,#voyage>*,#back,#score,.inside #steps,.inside #finder{display:none}
+.inside #voyage{display:flex;justify-content:center;margin-top:14px}
+.inside #back{display:block;position:absolute;right:var(--inset);top:calc(max(3.8vh,env(safe-area-inset-top)) + 58px);font-size:12px;padding:10px 16px}
+.inside #guide{padding-inline:14px;font-size:clamp(13px,1.12vw,17px)}
+[data-phase=gift] #present,[data-phase=explore] #travel,[data-phase=give] #design,
+:is([data-phase=arriving],[data-phase=ascend]) #skip,[data-phase=echo] #listen,[data-phase=wind] #wind{display:flex;gap:9px;align-items:center}
+#skip{font-size:12px;padding:10px 16px;background:#08162766}
+#voyage button{font-size:13px;padding:13px 20px}
+button.gold{background:var(--honey);color:#102034}
+button.gold:hover{background:var(--ivory)}
+#wind{touch-action:none;-webkit-touch-callout:none;background:linear-gradient(90deg,#076669 var(--turn,0%),#071d2ada var(--turn,0%))}
+#score,#invitation{position:absolute;top:16%;width:100%;text-align:center;text-shadow:0 1px 4px #01102a,0 2px 15px #000}
+#invitation{top:12%;color:var(--tide)}
+body:not([data-phase=seek]) #invitation{display:none}
+:is([data-phase=song],[data-phase=echo]) #score{display:block;color:#fff5d5;font-size:clamp(16px,2vw,23px);letter-spacing:.32em}
+#stamp{font-size:20px;letter-spacing:.17em;color:var(--tide)}
+#code{min-width:0;width:10.2em;font:16px Plex,monospace;pointer-events:auto;background:#041425;color:var(--tide);border:1px solid #ffe4a680;border-radius:10px;padding:10px;user-select:text;text-transform:uppercase}
+#receipt{color:var(--tide);font-size:14px}
+[data-phase=crossing] #shade{background:radial-gradient(ellipse at center,#ffd88966,#25122580 50%,#020919e0)}
+[data-phase=wind] #lagoon{cursor:pointer}
+.inside #shade{background:linear-gradient(180deg,#0112258c,transparent 20%,transparent 63%,#010b1d3b 75%,#020b1cf2)}
+.inside #goal{text-shadow:0 1px 9px #000,0 1px 2px #000}
+.inside #guide{text-shadow:0 1px 6px #000,0 1px 3px #000}
+@media(max-width:600px){
+ [data-phase=won] #end{gap:5px;flex-wrap:wrap;max-width:350px;margin-inline:auto;padding-inline:8px}
+ [data-phase=won] #end button{font-size:12px;padding:12px 14px;min-width:43%}
+ .inside #back{top:calc(max(3vh,env(safe-area-inset-top)) + 47px);padding:9px 12px;font-size:11px}
+ .inside :is(.divider,.place){display:none}
+ #voyage button{padding:13px 12px;font-size:12px}
+ .inside #voyage>div{gap:6px}
+ .inside #guide{font-size:13px}
+ .inside #goal{font-size:26px}
+ #score{top:23%}
+}
+@media(max-width:365px){#voyage button{padding:12px 9px;font-size:11px}}
+@media(max-height:520px) and (orientation:landscape){
+ .inside #goal{font-size:20px}
+ .inside footer{bottom:3%}
+ .inside #guide{font-size:12px;margin-top:3px}
+ .inside #voyage{margin-top:7px}
+ .inside #voyage button{padding:10px 13px;font-size:12px}
+ .inside #back{top:17%;font-size:11px}
+ #score,#invitation{top:10%}
+}
+#composer{display:none}
+#tune{display:flex;gap:10px}
+[data-phase=give] #composer{display:flex;justify-content:center;gap:10px;margin-top:13px}
+#composer button{font:16px Plex,monospace;padding:0;width:42px;height:42px;color:#ffe6ae}
+@media(max-height:500px) and (orientation:landscape){[data-phase=give] #goal{display:none}[data-phase=give] #composer{margin-top:5px}#composer button{width:34px;height:34px}}
+
+#composer button{display:grid;place-items:center}
+#tune .playing{background:var(--tide);color:#102437;box-shadow:0 0 16px #39dcd877}

@@ -7,7 +7,10 @@ https://worldneverends.com/go/1,3?rev=edb277d6bf55faee8e2ca513f1fe712166a32ce5
 
 The game adds a perspective puzzle, light projection, a tide tree, original sculptures, marine life and sound. The source recipe and its existing credits are preserved in vendor/sf.json.gz. Sculta 0.4.7 generated the base geometry.
 
-The World Never Ends browser renderer is provided in compiled form in vendor/player.mjs. The scene license applies to the San Francisco scene.
+Hometree • The Lantern Lagoon
+Original procedural geometry inspired by Avatar. The lagoon artwork contains no third-party meshes, images or audio. Baylight adapts its geometry, lighting and camera views for play and adds hanging musical lanterns and a mechanical lotus. Sculta 0.4.7 generated the geometry in vendor/lagoon.json.gz. See game.json for the contribution credits.
+
+World Never Ends supplies the compiled browser renderers in vendor/player.mjs for the waterfront and vendor/lagoon-player.mjs (build 9d0c7ab) for the lagoon. The CC BY 4.0 license above applies to the San Francisco scene only.
 
 Three.js 0.187.0
 https://threejs.org/

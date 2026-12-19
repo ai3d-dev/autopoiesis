@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {makeLagoon} from './lagoon.js'
 import {composeVisit} from './vendor/player.mjs'
 import {makeBoughs,dialY,tides} from './boughs.js'
 import {makeShoal} from './shoal.js'
@@ -11,11 +12,15 @@ import {makeEstuary} from './estuary.js'
 
 const $=id=>document.getElementById(id)
 const bytes=b64=>Uint8Array.from(atob(b64),c=>c.charCodeAt(0))
-async function loadWorld(){
- const stream=new Blob([bytes($('scene').textContent)]).stream().pipeThrough(new DecompressionStream('gzip'))
+async function unpack(id){
+ const stream=new Blob([bytes($(id).textContent)]).stream().pipeThrough(new DecompressionStream('gzip'))
  const types={Float32Array,Uint8Array,Uint16Array,Uint32Array,Int32Array}
  const data=JSON.parse(await new Response(stream).text(),(k,v)=>v?.typed?new types[v.typed](bytes(v.base64).buffer):v)
- $('scene').remove()
+ $(id).remove()
+ return data
+}
+async function loadWorld(){
+ const data=await unpack('scene')
  const world=await composeVisit(data.recipe,{canvas:$('view'),buildGeometry:async()=>({parts:data.parts,graph:null})})
  return {world,recipe:data.recipe,coord:data.coord,rev:data.rev}
 }
@@ -99,9 +104,18 @@ function play({world,recipe,coord,rev}){
   $('stepName').textContent=['The keepers','The roots','The clock','The living bay'][n]
   view.setAttribute('aria-label',goal+'. '+guide)
  }
+ const order=[]
+ const lagoon=makeLagoon({unpack,phaseTo,sound,reduce,fade,openInfo,returnToBay:()=>won()})
+ function enter(){
+  if(phase!=='won'||$('enter').disabled)return
+  clearInput()
+  lagoon.enter(order)
+ }
+ $('enter').onclick=enter
  const seekText='Drag the camera or use the arrow keys'
  function reset(){
   if(info.open)info.close()
+  lagoon.reset(round>0);order.length=0
   pointer=null;held.clear();miss=0;still=0
   compare=false;chosen=-1;sound.reset()
   $('prompt').value=defaultPrompt
@@ -164,6 +178,7 @@ function play({world,recipe,coord,rev}){
   view.focus({preventScroll:true})
  }
  function discovered(count,i){
+  order.push(i)
   if(count===1){
    chosen=i
    $('sealMeter').dataset.tide=tides[i].name
@@ -171,7 +186,7 @@ function play({world,recipe,coord,rev}){
   }
   $('guide').textContent='Follow the light to the remaining sprouts.'
   $('sealMeter').children[i].classList.add('lit')
-  const note=[293.66,369.99,440][count-1]
+  const note=[293.66,369.99,440][i]
   sound.chord([note,note*1.5,note*2],.09,1.85)
   $('goal').textContent=count===1?'Two roots are still asleep':'One last root'
   still=0
@@ -228,25 +243,28 @@ function play({world,recipe,coord,rev}){
  }
  view.onlostpointercapture=()=>{pointer=null}
  view.onpointerup=view.onpointercancel=()=>{pointer=null}
- addEventListener('blur',()=>{pointer=null;held.clear();lower(false)})
+ addEventListener('blur',()=>{lagoon.clear();pointer=null;held.clear();lower(false)})
  addEventListener('keydown',e=>{
   if(info.open||e.metaKey||e.ctrlKey||e.altKey)return
   if(e.code==='ShiftLeft'||e.code==='ShiftRight'){lower(true);return}
   if(e.target instanceof HTMLButtonElement&&['Space','Enter'].includes(e.code))return
+  if(lagoon.active&&!['KeyR','KeyM'].includes(e.code)){lagoon.key(e);return}
   if(!['Space','Enter','KeyR','KeyM','KeyW','KeyS','KeyA','KeyD','ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.code))return
   e.preventDefault();sound.start()
   if(e.repeat)return
   if(e.code==='KeyR')reset()
   else if(e.code==='KeyM')sound.toggle()
   else if(e.code==='Space'&&phase==='won')lower(true)
+  else if(e.code==='Enter'&&phase==='won')enter()
   else if(e.code==='Space'||e.code==='Enter')capture()
   else held.add(e.code)
  })
- addEventListener('keyup',e=>{held.delete(e.code);if(['Space','ShiftLeft','ShiftRight'].includes(e.code))lower(false)})
+ addEventListener('keyup',e=>{lagoon.keyup(e);held.delete(e.code);if(['Space','ShiftLeft','ShiftRight'].includes(e.code))lower(false)})
  const input=(a,b)=>+(held.has(a)||held.has(b))
  function openInfo(remix){
   held.clear();pointer=null;lower(false)
-  $('how').hidden=remix;$('remix').hidden=!remix
+  lagoon.clear()
+  $('how').hidden=!!remix;$('remix').hidden=remix!==true;$('parcel').hidden=remix!=='parcel'
   $('copy').textContent='Copy game prompt'
   $('copyArtifact').textContent='Copy 3D prompt'
   $('curiosity').open=false
@@ -255,8 +273,9 @@ function play({world,recipe,coord,rev}){
  }
  $('help').onclick=()=>openInfo(false)
  $('create').onclick=$('remixFromHelp').onclick=()=>openInfo(true)
- $('close').onclick=()=>info.close()
- info.onclose=()=>view.focus({preventScroll:true})
+ const restoreFocus=()=>($('lagoon').hidden?view:$('lagoon')).focus({preventScroll:true})
+ $('close').onclick=()=>{info.close();restoreFocus()}
+ info.onclose=()=>{if(!info.open)restoreFocus()}
  info.onclick=e=>{if(e.target===info){const b=info.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)info.close()}}
  for(const button of info.querySelectorAll('button[data-field]'))button.onclick=async()=>{
   const field=$(button.dataset.field)
@@ -394,16 +413,30 @@ function play({world,recipe,coord,rev}){
   if(phase==='rising'&&(reduce.matches||elapsed>5.5)){
    wait=opened
    memories.add(chosen)
-   const tide=tides[chosen]
-   $('souvenir').textContent=tide.name+'  ·  '+memories.size+' of 3 tides seen'
-   phaseTo('won','The Bay is breathing',tide.story+(memories.size<3?' Try another first root.':' You’ve found all three tides.'))
-   view.focus({preventScroll:true})
+   won()
   }
+ }
+ function won(){
+  const tide=tides[chosen]
+  $('prompt').value=defaultPrompt.replace(tides[1].seed,tide.seed)
+  $('souvenir').textContent=tide.name+'  ·  '+memories.size+' of 3 tides seen'
+  phaseTo('won','The Bay is breathing',tide.story+(memories.size===3?' You’ve found all three tides.':' A song is coming from inside the tree.'))
+  view.focus({preventScroll:true})
  }
  function tick(now){
   const dt=Math.min(.14,(now-last)*.001||.016)
   last=now
   if(!info.open&&!document.hidden){
+   if(lagoon.active){
+    if(phase==='crossing'&&!reduce.matches){
+     const f=smootherstep(time-opened,0,.89)
+     c.fov=lerp(fov(156,215,140),14,f)
+     c.lookAt(0,lerp(54,dialY,f),0)
+     c.updateProjectionMatrix();world.draw(time)
+     time+=dt
+    }
+    lagoon.tick(dt);requestAnimationFrame(tick);return
+   }
    tide.value=reduce.matches?0:time
    time+=dt
    const dx=input('ArrowRight','KeyD')-input('ArrowLeft','KeyA')
