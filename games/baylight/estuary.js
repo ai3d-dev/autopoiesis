@@ -2,7 +2,7 @@ import * as T from 'three'
 
 // The air in the estuary moves like a slow tide. All the forms are anchored
 // in world space, including the tiny drifting lights between the trees.
-export function makeEstuary() {
+export function makeEstuary(bloom=false) {
   const root = new T.Group()
   root.name = 'Night flowering estuary'
   const time = {value:0}, fade = {value:0}, height = {value:800}
@@ -153,7 +153,7 @@ export function makeEstuary() {
     [-.63,.72,77,.85,5,true],[-.55,.91,74,.66,4,false],[-.96,.49,85,1.22,1,true],
     [.92,.34,70,1,1,true],[.84,.46,64,1,1.4,false],[.74,.28,81,.84,.7,true],
     [.69,.69,72,1.17,2.8,false],[.58,.81,78,.7,4,true],[.50,.94,79,.78,1,false]
-  ])raceme(...args)
+  ])if(!bloom)raceme(...args)
 
   // Glass bells. A gently scalloped shell, radial ribs and long trailing
   // threads move with the same tide but the longest filaments lag behind.
@@ -195,6 +195,13 @@ export function makeEstuary() {
     }
     spark(center,col,.16,wave(),r*5.5)
   }
+  if(bloom){
+    for(let i=0;i<21;i++){
+      const angle=i*2.4, d=64+rand()*40
+      const x=(i%2?1:-1)*(.16+.56*rand())
+      bell(x,.29+.28*sin(angle),d,1.4+rand()*2.1,angle,.32*cos(angle),i%4?orchid:[1,.46,.74])
+    }
+  }else{
   bell(-.61,-.09,84,4.2,1.5,-.19,mist)
   bell(-.48,.005,100,2.3,3.5,-.26,orchid)
   bell(-.71,.18,106,1.77,5,.14,mist)
@@ -206,6 +213,7 @@ export function makeEstuary() {
     if(Math.abs(x)<.29&&rand()<.8)continue
     const c=rand()<.55?ivory:rand()<.5?mist:orchid
     spark(at(x,y,d),c,.4+rand()*.59,[rand()*25,1+rand()*2.3,-1],.36+rand()**3*1.33)
+  }
   }
   body.finish()
   lights()

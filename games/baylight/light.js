@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {createAnchor,resolveAnchor,presetsFor,exportProjectionMaps} from './vendor/player.mjs'
+import {tides} from './boughs.js'
 
 const glow={transparent:true,blending:T.AdditiveBlending,depthWrite:false}
 const vertexShader=`varying vec2 v;
@@ -78,7 +79,7 @@ function sprout(i){
  g.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(indices)
  const state=new T.Vector3()
- const mat=new T.ShaderMaterial({...glow,side:T.DoubleSide,forceSinglePass:true,uniforms:{state:{value:state}},
+ const mat=new T.ShaderMaterial({...glow,side:T.DoubleSide,forceSinglePass:true,uniforms:{state:{value:state},hue:{value:new T.Color(tides[i].color)}},
  vertexShader:`varying vec2 v;uniform vec3 state;
  void main(){
   v=uv;
@@ -89,11 +90,11 @@ function sprout(i){
   p.x+=.05*p.y*sin(state.x*1.7+.41*p.y);
   gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
  }`,
- fragmentShader:`varying vec2 v;uniform vec3 state;
+ fragmentShader:`varying vec2 v;uniform vec3 state,hue;
  void main(){
   float pulse=.5+.5*cos(v.x*1.35-state.x*3.3);
   float sap=1.-smoothstep(state.y*8.-.35,state.y*8.+.35,v.x);
-  vec3 tint=mix(vec3(.14,.94,.91),vec3(.71,.43,1.),v.y);
+  vec3 tint=mix(hue,vec3(1.),.18*v.y);
   vec3 color=mix(tint,vec3(1.45,1.12,.66),sap);
   gl_FragColor=vec4(color*(.45+state.z*.25+pulse*pulse*.58),1.);
  }`})
@@ -129,14 +130,14 @@ export function lighthouse(world,source){
  const {mask,features}=exportProjectionMaps(world,source.recipe,{frame,width:1536,height:588,...panel.mapping})
  const marks=[0,1,2].map(sprout)
  const u={occlusion:{value:new T.CanvasTexture(mask)},stone:{value:new T.CanvasTexture(features)},veins:{value:sapwood()},
-  spot:{value:new T.Vector2()},t:{value:0},dawn:{value:0},roots:{value:marks.map(m=>m.pulse)}}
+  spot:{value:new T.Vector2()},t:{value:0},dawn:{value:0},lightLevel:{value:1},roots:{value:marks.map(m=>m.pulse)}}
  const wall=new T.Mesh(new T.PlaneGeometry(...[frame.right,frame.up].map(v=>Math.hypot(...v))),new T.ShaderMaterial({
   ...glow,uniforms:u,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,vertexShader,
   fragmentShader:`varying vec2 v;
     uniform vec2 spot;
     uniform vec3 roots[3];
     uniform sampler2D occlusion,stone,veins;
-    uniform float t,dawn;
+    uniform float t,dawn,lightLevel;
     void main(){
      float lit=texture2D(occlusion,v).g;
      if(lit<.001)discard;
@@ -166,7 +167,7 @@ export function lighthouse(world,source){
      color+=wake*(nacre*(.036+trace*.55)+lagoon*network*.39);
      color+=swell*(gold*(trace+.31*network)+nacre*.29);
      color+=dawn*(nacre*(.11+.43*network)+gold*trace*.29);
-     gl_FragColor=vec4(color*lit*(.50-.22*dawn),1.);
+     gl_FragColor=vec4(color*lit*(.50-.22*dawn)*lightLevel,1.);
     }`
  }))
  wall.position.fromArray(frame.center)
@@ -195,36 +196,37 @@ export function lighthouse(world,source){
   aim.set(0,-.14)
   marks.forEach((m,i)=>{
    let [x,y]=seeds[i]
-   if(round&&i!==1)x=Math.sign(x)*(27+Math.random()*47)
+   if(round&&i!==1)x=Math.sign(x)*(42+Math.random()*23)
    m.pos.set(x,y)
    m.root.position.set(x,y,frame.center[2]+.55)
    m.pulse.set(x,y,-1)
    m.progress=0;m.lit=false
   })
  }
- function update(t,dt,dawn,discover){
+ function update(t,dt,dawn,discover,searching=false,level=1){
+  u.lightLevel.value=level
   group.visible=true
   c.updateMatrixWorld()
   pick.setFromCamera(aim,c)
   pick.ray.intersectPlane(plane,spot)
   reticle.position.copy(spot);reticle.position.z+=1.2
   reticle.rotation.z=t*.32
-  reticle.visible=dawn===0
+  reticle.visible=searching
   const light=u.spot.value.set(spot.x,spot.y)
   u.t.value=t;u.dawn.value=dawn
   marks.forEach((m,i)=>{
    const distance=light.distanceTo(m.pos)
    const active=distance<9.6
-   if(!m.lit){
+   if(!m.lit&&searching){
     m.progress=T.MathUtils.clamp(m.progress+dt*(active?1.48:-1.13),0,1)
     if(m.progress>=1){
      m.lit=true;m.pulse.z=0
      discover(marks.filter(a=>a.lit).length,i)
     }
-   }else m.pulse.z+=dt
+   }else if(m.lit)m.pulse.z+=dt
    const near=1-T.MathUtils.smoothstep(distance,8,26)
    m.state.set(t+i*1.9,m.progress,near)
-   m.root.visible=dawn<.98;m.pearl.scale.setScalar(1+.22*Math.sin(t*3.6+i*2)+.43*near)
+   m.root.visible=searching;m.pearl.scale.setScalar(1+.22*Math.sin(t*3.6+i*2)+.43*near)
    m.root.scale.setScalar(1+.05*Math.sin(t*2.5+i)+.29*m.progress)
   })
  }
@@ -234,5 +236,6 @@ export function lighthouse(world,source){
    'Shine your light on the sprout at the clock.',
    'Hold your light over the sprout on the right wing.'][i]??'Follow the light through the stone.'
  }
- return {reset,update,aim,group,hint}
+ const sideRoots=()=>[marks[0].pos.x,marks[2].pos.x]
+ return {reset,update,aim,group,hint,sideRoots}
 }

@@ -1,14 +1,17 @@
 # Baylight
 
-Two bronze otters stand six metres apart. A photograph can close the distance. Join their broken pearl, shine its light across the Ferry Building and find the city growing through San Francisco.
+Two bronze otters stand six metres apart. A photograph can close the distance. One photograph can bring their paws together. A second can change the tide.
 
 ## Play
 
 Open [index.html](index.html) in a recent WebGL 2 browser. It includes the city, geometry, lighting, typography and audio. The puzzle works offline.
 
 1. Drag the camera or use the arrow keys until the pearl halves meet. Click the shutter or press Space.
-2. Sweep the light over the building. Let it rest on each glowing sprout.
-3. Drag to look around. Hold Space or **Hold to compare** to lower the lens. Press R to restart or M to mute.
+2. Rest the light over each sprout on the building. The first sprout chooses the tide.
+3. Drag again to bring both pairs of buds together around the clock. Hold Shift or **Hold to peek** to see the tower without the branches. Release and take the second photograph.
+4. Look around. Hold Space or **Hold to compare** to lower the lens. Press R to restart or M to mute. Choose another first sprout to see a different tide and change the seed in **Remix Baylight**.
+
+The game remembers which tides you found while the page is open. Everything resets on reload.
 
 ## Make another game
 
@@ -30,7 +33,7 @@ The build verifies the pinned scene and browser runtime, then replaces `index.ht
 | [otter.js](otter.js) | Sculpted guardians and the pearl at each model’s local origin |
 | [light.js](light.js) | Projector, receiver masks, growing roots, light pulses and aiming |
 | [tree.js](tree.js), [whale.js](whale.js), [estuary.js](estuary.js) | The tidal cypress, swimming whale, jellyfish, hanging flowers and drifting plankton |
-| [sound.js](sound.js) | Synthesized tones and the shutter sound |
+| [sound.js](sound.js) | Synthesized tones, shutter clicks, lens movements and whale calls |
 | [shell.html](shell.html), [style.css](style.css) | Interface, controls and remix prompts |
 | [test.mjs](test.mjs) | Offline playthrough, reset, comparison and creator links |
 

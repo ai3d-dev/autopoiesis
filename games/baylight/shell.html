@@ -20,18 +20,20 @@
 <header>
  <div class="brand"><span class="name">Baylight</span><span class="divider"></span><span class="tiny place">Ferry Building<br>San Francisco</span></div>
  <div class="tools">
+ <button id="lens" title="Hold Shift to look through the clear lens" aria-label="Hold to peek at the ordinary clock (Shift)">Hold to peek</button>
  <button id="sound" class="round" aria-label="Mute sound" title="Sound (M)"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="waves" d="M16 9q3 3 0 6M19 6q6 6 0 12"/><path id="mute" d="M16 9l6 6m-6 0 6-6"/></svg></button>
  <button id="help" class="round" aria-label="How to play" title="How to play">?</button>
  </div>
 </header>
 <div id="finder"><i></i><i></i><i></i><i></i></div>
-<div id="steps" class="tiny"><span id="stage">01 &nbsp; / &nbsp; 03</span><span id="stepName">The keepers</span></div>
+<div id="steps" class="tiny"><span id="stage">01 &nbsp; / &nbsp; 04</span><span id="stepName">The keepers</span></div>
 <footer>
  <div id="sealMeter" aria-label="Roots awakened"><i></i><i></i><i></i></div>
+ <div id="souvenir" class="tiny"></div>
  <div id="goal" role="status">Join the two halves of the pearl</div>
  <div id="guide">Drag the camera or use the arrow keys</div>
  <button id="shutter" aria-label="Take photograph" title="Shutter (Space)"><span></span></button>
- <div id="end"><button id="replay">Play again</button><button id="compare" title="Hold to lower the lens">Hold to compare</button><button id="create">Remix Baylight</button></div>
+ <div id="end"><button id="replay">Play again</button><button id="compare" title="Hold to lower the lens (Space)">Hold to compare</button><button id="create">Remix Baylight</button></div>
 </footer>
 </div>
 <div id="flash"></div>
@@ -42,12 +44,13 @@
  <a target="_blank" rel="noopener noreferrer" href="https://autopoiesis.worldneverends.com/games/baylight/AGENTS.md">Agent guide ↗</a>
 </nav>
 <div id="how"><h2>A trick of perspective</h2>
-<p>Two bronze otters guard a broken pearl. They stand at different distances. Move your camera until their paws meet in the viewfinder, then press the shutter.</p><p>Sweep the light over the Ferry Building. Hold it where the roots glow. Follow the pulse through the stone to wake the city under the Bay.</p>
+<p>Two bronze otters guard a broken pearl. They stand at different distances. Move your camera until their paws meet in the viewfinder, then press the shutter.</p><p>Sweep the light over the Ferry Building. Hold it where the roots glow. The first root chooses which of three tides will visit. Try a different first root when you return.</p>
+<p>Two branches will grow at different distances. Move your camera until both pairs of golden buds meet around the clock. Hold Shift or the peek button to see the ordinary tower. Take a second photograph.</p>
 <p class="controls">Drag or arrow keys to move · Space to shoot<br>M to mute · R to restart · Esc to close</p>
 <div class="choices"><button id="restart">Start over</button><button id="remixFromHelp">Remix Baylight</button></div></div>
-<div id="remix" hidden><h2>Make another mystery</h2>
+<div id="remix" hidden><h2>Plant another mystery</h2>
 <p>Give your coding agent this prompt and change the secret you want the Bay to keep.</p>
-<textarea readonly id="prompt" aria-label="Game remix prompt" rows="6">Read the contribution guide at https://github.com/ai3d-dev/autopoiesis and games/baylight/AGENTS.md. Make a new, separately named 3D game in this collection. What if the Ferry Building clock kept time for the tides? Invent a tactile object that lets a player change the tide, one clever spatial puzzle and a living secret revealed by light. Keep the city’s source credit and revision. Build the game for offline play, test it with mouse and touch, then show me the preview and prepare the files for a GitHub pull request. Wait for my approval to publish.</textarea>
+<textarea readonly id="prompt" aria-label="Game remix prompt" rows="6">Read the contribution guide at https://github.com/ai3d-dev/autopoiesis and games/baylight/AGENTS.md. Make a new, separately named 3D game in this collection. Take this seed from Baylight and reinterpret it in a different neighborhood — a pocket mirror that steers a shoal of gold past the last ferry. Invent a tactile object that lets a player change the tide, one clever spatial puzzle and a living secret revealed by light. Keep the city’s source credit and revision. Build the game for offline play, test it with mouse and touch, then show me the preview and prepare the files for a GitHub pull request. Wait for my approval to publish.</textarea>
 <div class="choices"><button id="copy" data-field="prompt">Copy game prompt</button>
 <a target="_blank" rel="noopener noreferrer" href="https://github.com/ai3d-dev/autopoiesis/tree/main/games/baylight">Game source ↗</a></div>
 <details id="curiosity">

@@ -2,8 +2,8 @@
   "version": 1,
   "slug": "baylight",
   "title": "Baylight",
-  "description": "Two bronze otters guard a broken pearl. Bring their paws together through your camera and wake the roots beneath the Ferry Building.",
-  "controls": "Drag or use the arrow keys to align the pearl. Press Space to take the photograph. Rest the light on three sprouts. Hold Space after the reveal to compare worlds.",
+  "description": "Two bronze otters guard a broken pearl. Bring their paws together in a photograph, then use its light to wake the Ferry Building. Three tides are waiting.",
+  "controls": "Drag or use the arrows to join the pearl. Press Space to photograph it. Hold the light over three sprouts. Align the branches around the clock and shoot again. Hold Shift to peek or Space after the reveal to compare. R replays.",
   "credit": "Yosun Chang with OpenAI Codex. Adapted from San Francisco • Ferry Building to Golden Gate by Yosun Chang with OpenAI Codex.",
   "rights": "The San Francisco world is CC BY 4.0. Its camera and lighting were adapted and original sculptures, games and marine life added. Preserve the source credits and upstream notices. This entry is published for play, study and inspiration. The renderer and third-party components retain their own terms.",
   "world": {
@@ -11,13 +11,32 @@
     "rev": "edb277d6bf55faee8e2ca513f1fe712166a32ce5"
   },
   "citation": {
-    "authors": ["Yosun Chang"],
+    "authors": [
+      "Yosun Chang"
+    ],
     "ai": [
       {
         "name": "OpenAI Codex",
         "model": "gpt-6.3-astra",
         "role": "Designed and implemented the original Baylight perspective puzzle, projection lighting and living waterfront reveal.",
         "totalTokens": 8791011
+      },
+      {
+        "name": "OpenAI Codex",
+        "model": "gpt-6.3-astra",
+        "role": "Added the clock photograph, three tides, living branches, whale emergence, replay clues and tide-specific agent prompts."
+      },
+      {
+        "name": "OpenAI Codex",
+        "model": "gpt-6.3-astra",
+        "role": "Synthesized clock, lens and whale cues.",
+        "totalTokens": 595842
+      },
+      {
+        "name": "OpenAI Codex",
+        "model": "gpt-6.3-astra",
+        "role": "Animated the Sun tide shoals.",
+        "totalTokens": 796006
       }
     ],
     "year": 2026

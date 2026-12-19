@@ -1,5 +1,7 @@
 import * as T from 'three'
 import {composeVisit} from './vendor/player.mjs'
+import {makeBoughs,dialY,tides} from './boughs.js'
+import {makeShoal} from './shoal.js'
 import {makeOtter} from './otter.js'
 import {makeSound} from './sound.js'
 import {lighthouse} from './light.js'
@@ -28,10 +30,16 @@ function play({world,recipe,coord,rev}){
  const tide={value:0}
  const projection=lighthouse(world,{recipe,coord,rev})
  const grove=makeTree(),sea=makeEstuary(),whale=makeWhale()
- s.add(grove.root,whale.root,sea.root)
+ const garden=makeBoughs(),calf=makeWhale(),school=makeShoal(),bloom=makeEstuary(true)
+ const living=[grove,whale,sea,calf,school,bloom]
+ s.add(garden.root,...living.map(item=>item.root))
+ const memories=new Set()
+ let chosen=-1
+ const defaultPrompt=$('prompt').defaultValue
+ const framing=()=>phase==='frame'||phase==='aligned'
  const guardians=new T.Group()
  const pearlParts=[]
- const eyeY=23, pitch=Math.atan2(36.19-eyeY,120)
+ const eyeY=23, pitch=Math.atan2(dialY-eyeY,120)
  const line=new T.Vector3(0,Math.sin(pitch),-Math.cos(pitch))
  const eye=new T.Vector3(0,eyeY,120)
  const midpoint=eye.clone().addScaledVector(line,2/(1/5+1/11))
@@ -86,27 +94,41 @@ function play({world,recipe,coord,rev}){
   phase=document.body.dataset.phase=value
   opened=time
   $('goal').textContent=goal;$('guide').textContent=guide
-  const n=['seek','locked'].includes(phase)?0:phase==='scan'?1:2
-  $('stage').textContent='0'+(n+1)+'  /  03'
-  $('stepName').textContent=['The keepers','The roots','The living bay'][n]
+  const n=['seek','locked'].includes(phase)?0:phase==='scan'?1:phase==='won'?3:2
+  $('stage').textContent='0'+(n+1)+'  /  04'
+  $('stepName').textContent=['The keepers','The roots','The clock','The living bay'][n]
   view.setAttribute('aria-label',goal+'. '+guide)
  }
  const seekText='Drag the camera or use the arrow keys'
  function reset(){
   if(info.open)info.close()
   pointer=null;held.clear();miss=0;still=0
-  compare=false; projection.reset(round)
+  compare=false;chosen=-1;sound.reset()
+  $('prompt').value=defaultPrompt
+  $('sealMeter').removeAttribute('data-tide')
+  projection.reset(round)
+  garden.bindRoots(...projection.sideRoots())
   for(const el of $('sealMeter').children)el.classList.remove('lit')
   target.set(round?.72+Math.random()*.68:1.22,round?(round%2?1:-1)*(.49+Math.random()*.52):-.81)
   shift.copy(target);lastView.set(0,0)
   round++
   guardians.visible=true
-  grove.root.visible=sea.root.visible=whale.root.visible=false
+  for(const item of living)item.root.visible=false
+  garden.root.visible=false
   world.lighting.apply({preset:'world',key:24,ev:.05,stars:62,bloom:87,horizon:'#596e8a',zenith:'#081e3b'})
   phaseTo('seek','Join the two halves of the pearl',seekText)
   view.focus({preventScroll:true})
  }
- const scanText='Sweep the light across the building. Hold it where life stirs.'
+ const scanText='Let the light rest on a sprout. Your first one chooses the tide.'
+ const frameText='Drag or use the arrows to bring the gold buds together.'
+ function clearInput(){
+  pointer=null;held.clear();miss=0
+  lower(false);view.focus({preventScroll:true})
+ }
+ function lower(on){
+  compare=on&&(framing()||phase==='won')
+  sound.veil(compare)
+ }
  function capture(){
   sound.start()
   if(phase==='seek'){
@@ -115,27 +137,49 @@ function play({world,recipe,coord,rev}){
    $('guide').textContent='The pearl is split. Move until both halves touch.'
    return
   }
+  if(framing()){
+   if(compare)return
+   if(phase==='frame'){
+    sound.tone(196,.28,0,.16,.73)
+    miss=2
+    $('guide').textContent='The ring is still open. Match the buds above and below the clock.'
+    return
+   }
+   clearInput()
+   sound.click();sound.ocean();sound.chord([146.83,220,329.63,440,554.37,659.26,880],.31,3.4)
+   fade(.68)
+   phaseTo('rising','','')
+   return
+  }
   if(phase!=='locked')return
   sound.click();sound.chord([392,493.88,739.99],.11,1.5)
   fade()
   guardians.visible=false
   pointer=null;held.clear()
   world.lighting.apply({preset:'night',key:29,fill:61,horizon:'#344a6b',zenith:'#040e24',clouds:37,stars:56,bloom:109})
-  phaseTo('scan','Wake three sleeping roots',scanText)
+  const missing=['the left wing','the clock','the right wing'].filter((_,i)=>!memories.has(i))
+  const hint=memories.size&&missing.length?'Try '+missing[0]+' first to find a new tide.':scanText
+  phaseTo('scan','Wake three sleeping roots',hint)
   view.focus({preventScroll:true})
  }
  function discovered(count,i){
-  $('guide').textContent=scanText
+  if(count===1){
+   chosen=i
+   $('sealMeter').dataset.tide=tides[i].name
+   $('prompt').value=defaultPrompt.replace(tides[1].seed,tides[i].seed)
+  }
+  $('guide').textContent='Follow the light to the remaining sprouts.'
   $('sealMeter').children[i].classList.add('lit')
   const note=[293.66,369.99,440][count-1]
   sound.chord([note,note*1.5,note*2],.09,1.85)
   $('goal').textContent=count===1?'Two roots are still asleep':'One last root'
   still=0
   if(count===3){
-   sound.tone(73.42,4,.13,.38,1.5)
-   sound.chord([146.83,220,329.63,440,554.37,659.26,880],.31,3.4)
-   phaseTo('rising','','')
-   fade(.4)
+   clearInput()
+   target.set([-13,-10,-15][chosen], [6,-5,4][chosen])
+   shift.copy(target)
+   sound.grow()
+   phaseTo('budding','','')
   }
  }
  function size(){
@@ -153,6 +197,11 @@ function play({world,recipe,coord,rev}){
    target.y=clamp(target.y+dy,-1.24,1.24)
    miss=0
   }
+  if(phase==='frame'){
+   target.x=clamp(target.x+dx*10,-21,15)
+   target.y=clamp(target.y+dy*10,-12,14)
+   miss=0
+  }
   if(phase==='won'){
    lastView.x=clamp(lastView.x+dx*9,-25,25)
    lastView.y=clamp(lastView.y+dy*4,-9,13)
@@ -167,6 +216,7 @@ function play({world,recipe,coord,rev}){
   view.setPointerCapture(e.pointerId)
   pointer=e.pointerId;px=e.clientX;py=e.clientY
   if(phase==='scan')aim(e)
+  view.focus({preventScroll:true})
  }
  view.onpointermove=e=>{
   if(phase==='scan'&&(e.pointerType==='mouse'||e.pointerId===pointer))aim(e)
@@ -177,23 +227,24 @@ function play({world,recipe,coord,rev}){
  }
  view.onlostpointercapture=()=>{pointer=null}
  view.onpointerup=view.onpointercancel=()=>{pointer=null}
- addEventListener('blur',()=>{pointer=null;held.clear();compare=false})
+ addEventListener('blur',()=>{pointer=null;held.clear();lower(false)})
  addEventListener('keydown',e=>{
   if(info.open||e.metaKey||e.ctrlKey||e.altKey)return
+  if(e.code==='ShiftLeft'||e.code==='ShiftRight'){lower(true);return}
   if(e.target instanceof HTMLButtonElement&&['Space','Enter'].includes(e.code))return
   if(!['Space','Enter','KeyR','KeyM','KeyW','KeyS','KeyA','KeyD','ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.code))return
   e.preventDefault();sound.start()
   if(e.repeat)return
   if(e.code==='KeyR')reset()
   else if(e.code==='KeyM')sound.toggle()
-  else if(e.code==='Space'&&phase==='won')compare=true
+  else if(e.code==='Space'&&phase==='won')lower(true)
   else if(e.code==='Space'||e.code==='Enter')capture()
   else held.add(e.code)
  })
- addEventListener('keyup',e=>{held.delete(e.code);if(e.code==='Space')compare=false})
+ addEventListener('keyup',e=>{held.delete(e.code);if(['Space','ShiftLeft','ShiftRight'].includes(e.code))lower(false)})
  const input=(a,b)=>+(held.has(a)||held.has(b))
  function openInfo(remix){
-  held.clear();pointer=null
+  held.clear();pointer=null;lower(false)
   $('how').hidden=remix;$('remix').hidden=!remix
   $('copy').textContent='Copy game prompt'
   $('copyArtifact').textContent='Copy 3D prompt'
@@ -218,13 +269,15 @@ function play({world,recipe,coord,rev}){
    button.textContent='Use Copy on the selection'
   }
  }
- $('compare').onpointerdown=e=>{
-  e.currentTarget.setPointerCapture(e.pointerId)
-  e.preventDefault();compare=true
+ for(const button of [$('compare'),$('lens')]){
+  button.onpointerdown=e=>{
+   button.setPointerCapture(e.pointerId)
+   e.preventDefault();lower(true)
+  }
+  button.onlostpointercapture=button.onpointerup=button.onpointercancel=button.onblur=()=>lower(false)
+  button.onkeydown=e=>{if(e.code==='Space'||e.code==='Enter')lower(true)}
+  button.onkeyup=()=>lower(false)
  }
- $('compare').onlostpointercapture=$('compare').onpointerup=$('compare').onpointercancel=()=>{compare=false}
- $('compare').onkeydown=e=>{if(e.code==='Space'||e.code==='Enter')compare=true}
- $('compare').onkeyup=()=>{compare=false}
  $('shutter').onclick=capture
  $('restart').onclick=$('replay').onclick=reset
  function composeCamera(dt){
@@ -247,8 +300,103 @@ function play({world,recipe,coord,rev}){
    phaseTo('locked','The pearl is whole','Press the shutter or hit Space')
   }else if((miss-=dt)<=0){
    const hint=time-opened>8?
-    'Slide '+(Math.abs(shift.x)>.21?(shift.x>0?'right':'left'):(shift.y<0?'down':'up'))+' to draw the halves together':near>.75?'A little closer…':seekText
+    'Slide '+(Math.abs(shift.x)>.16?(shift.x>0?'right':'left'):(shift.y<0?'down':'up'))+' to draw the halves together':near>.75?'A little closer…':seekText
    if($('guide').textContent!==hint)$('guide').textContent=hint
+  }
+ }
+ function scanCamera(dt){
+  still+=dt
+  if(still>9){
+   const clue=projection.hint()
+   if($('guide').textContent!==clue)$('guide').textContent=clue
+  }
+  c.position.set(0,26,140)
+  c.lookAt(0,33,0)
+  c.fov=fov(116,210,140)
+  c.updateProjectionMatrix()
+  projection.update(reduce.matches?0:time,dt,0,discovered,true)
+ }
+ // Photograph two. The eye travels in the same plane as the first
+ // camera, with a much longer reach. A miss always leaves the shot open.
+ function frameCamera(dt){
+  const growing=phase==='budding'
+  const t=growing&&!reduce.matches?(time-opened)/1.65:1
+  const grow=smootherstep(t,0,1)
+  shift.lerp(target,1-Math.exp(-dt*19))
+  c.position.set(shift.x*grow,lerp(26,dialY+shift.y,grow),140)
+  c.lookAt(0,lerp(33,dialY,grow),0)
+  c.fov=lerp(fov(116,210,140),fov(62,88,140),grow)
+  c.rotateX(-.038*grow)
+  c.updateProjectionMatrix()
+  const gap=garden.error(c)
+  const near=1-smootherstep(gap,.006,.087)
+  projection.update(reduce.matches?0:time,dt,grow,discovered,false,1-.79*grow)
+  garden.update(reduce.matches?0:time,grow,near,0,chosen)
+  if(compare)garden.root.visible=projection.group.visible=false
+  if(growing){
+   if(t>=1){
+    clearInput()
+    phaseTo('frame','Frame the clock with the branches',frameText)
+   }
+   return
+  }
+  if(phase==='aligned'||compare)return
+  if(gap<.0085&&target.length()<2.8){
+   target.set(0,0)
+   held.clear();sound.align()
+   phaseTo('aligned','Something is looking back','Take the photograph · Shutter or Space')
+  }else if((miss-=dt)<=0){
+   const hint=time-opened>7?'Slide '+(Math.abs(shift.x)>.78?(shift.x>0?'right':'left'):(shift.y>0?'up':'down'))+' until the branches meet.'
+    :near>.78?'A little closer…':frameText
+   if($('guide').textContent!==hint)$('guide').textContent=hint
+  }
+ }
+ // The whale surfaces head first, then banks into an orbit of the tower.
+ function swim(animal,t,young){
+  const start=smootherstep(t,.22,2.85)
+  const swing=smootherstep(t,1.14,3.48)
+  const arc=(t-2.48)*.148
+  const span=young?71:83
+  const height=young?49:65
+  const y=height+5*Math.sin(.45*t)
+  const turn=Math.atan2(.31*Math.sin(arc),Math.cos(arc))
+  animal.root.position.set(swing*span*Math.sin(arc),lerp(dialY,y,smootherstep(t,1,4.2)),
+   lerp(-9,(young?24:9)+26*Math.cos(arc),start))
+  animal.root.rotation.set(-.08,lerp(-Math.PI/2,turn,swing),
+   .42*Math.sin(Math.PI*smootherstep(t,.7,4))+.06*Math.cos(.47*t),'YXZ')
+  animal.root.scale.setScalar((young?25:53)*lerp(.27,1,smootherstep(t,.65,4.7)))
+  animal.root.visible=t>.2
+  animal.update(t)
+ }
+ function reveal(dt){
+  const elapsed=time-(phase==='won'?wait:opened)
+  const t=reduce.matches?6:elapsed
+  const rise=smootherstep(t,.68,4.6)
+  const extra=Math.max(0,(1.4-c.aspect)*5)*rise
+  c.position.set(lastView.x+rise*(reduce.matches?0:Math.sin(time*.17)*5.7),lerp(dialY,26,rise)+lastView.y,140+extra)
+  c.lookAt(lastView.x*.23,lerp(dialY,54,rise)+lastView.y*.54,0)
+  c.rotateX(-.038*(1-rise))
+  c.fov=lerp(fov(62,88,140),fov(156,Math.min(215,152+c.aspect*48),140+extra),rise)
+  c.updateProjectionMatrix()
+  projection.update(reduce.matches?0:time,dt,1,discovered,false,.21+.79*rise)
+  garden.update(t,1-smootherstep(t,2.42,4.02),1,smootherstep(t,0,.88),chosen)
+  grove.update(Math.max(0,t-.78))
+  sea.update(Math.max(0,t-.58))
+  swim(whale,t,false)
+  if(chosen===0)swim(calf,t-1.04,true)
+  if(chosen===1)school.update(t)
+  if(chosen===2)bloom.update(Math.max(0,t-1.9))
+  if(compare){
+   for(const item of living)item.root.visible=false
+   projection.group.visible=false
+  }
+  if(phase==='rising'&&(reduce.matches||elapsed>5.5)){
+   wait=opened
+   memories.add(chosen)
+   const tide=tides[chosen]
+   $('souvenir').textContent=tide.name+'  ·  '+memories.size+' of 3 tides seen'
+   phaseTo('won','The Bay is breathing',tide.story+(memories.size<3?' Try another first root.':' You’ve found all three tides.'))
+   view.focus({preventScroll:true})
   }
  }
  function tick(now){
@@ -264,38 +412,10 @@ function play({world,recipe,coord,rev}){
     pos.x=clamp(pos.x+dx*dt*.91,-1,1);pos.y=clamp(pos.y-dy*dt*.91*c.aspect,-1,1)
    }else if(dx||dy)move(-dx*dt*1.43,dy*dt*1.43)
    if(guardians.visible)composeCamera(dt)
-   else{
-    const scan=phase==='scan'
-    if(scan){
-     still+=dt
-     if(still>9&&$('guide').textContent!==projection.hint())$('guide').textContent=projection.hint()
-    }
-    const elapsed=phase==='won'?time-wait:time-opened
-    const rise=scan?0:reduce.matches?1:smootherstep(elapsed,0,3.9)
-    const extra=Math.max(0,(1.4-c.aspect)*5)*rise
-    c.position.set(lastView.x+rise*(reduce.matches?0:Math.sin(time*.17)*5.7),26+lastView.y,140+extra)
-    c.lookAt(lastView.x*.23,lerp(33,54,rise)+lastView.y*.54,0)
-    c.fov=lerp(fov(116,210,140),fov(156,Math.min(215,152+c.aspect*48),140+extra),rise)
-    c.updateProjectionMatrix()
-    projection.update(time,dt,rise,discovered)
-    if(!scan){
-     const t=reduce.matches?5:elapsed
-     grove.update(t)
-     sea.update(t)
-     whale.root.visible=t>.85
-     const arc=.72+(t-4)*.118
-     whale.root.position.set(-87*Math.cos(arc),65+5*Math.sin(.45*t),8+18*Math.sin(arc))
-     whale.root.rotation.set(-.07,Math.atan2(-.24*Math.cos(arc),Math.sin(arc)),.07*Math.cos(.47*t),'YXZ')
-     whale.root.scale.setScalar(53*smootherstep(t,.85,4.6))
-     whale.update(t)
-     if(compare&&phase==='won'){grove.root.visible=sea.root.visible=whale.root.visible=projection.group.visible=false}
-     if(phase==='rising'&&elapsed>(reduce.matches?.5:4.9)){
-      wait=opened
-      phaseTo('won','The Bay is breathing','Drag to explore. Hold Space to see the city above.')
-     }
-    }
-   }
-   document.body.classList.toggle('comparing',compare&&phase==='won')
+   else if(phase==='scan')scanCamera(dt)
+   else if(phase==='budding'||framing())frameCamera(dt)
+   else reveal(dt)
+   document.body.classList.toggle('comparing',compare)
    world.draw(reduce.matches?0:time)
   }
   requestAnimationFrame(tick)
