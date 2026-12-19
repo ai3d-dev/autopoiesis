@@ -117,7 +117,8 @@ function play({world,recipe,coord,rev}){
   garden.root.visible=false
   world.lighting.apply({preset:'world',key:24,ev:.05,stars:62,bloom:87,horizon:'#596e8a',zenith:'#081e3b'})
   phaseTo('seek','Join the two halves of the pearl',seekText)
-  view.focus({preventScroll:true})
+  // A sandboxed frame may take focus only after the player interacts.
+  if(round>1||window===window.top)view.focus({preventScroll:true})
  }
  const scanText='Let the light rest on a sprout. Your first one chooses the tide.'
  const frameText='Drag or use the arrows to bring the gold buds together.'

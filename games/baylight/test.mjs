@@ -129,6 +129,8 @@ try{
  // The collection also displays games in a frame without same-origin access.
  // Deny clipboard writes and check that the player can select the text manually.
  const embedded=await browser.newPage({offline:true,viewport:{width:960,height:640}})
+ const focusErrors=[]
+ embedded.on('console',m=>{if(m.text().includes('focus-without-user-activation'))focusErrors.push(m.text())})
  await embedded.route('https://gallery.test/',route=>route.fulfill({
   contentType:'text/html',
   headers:{'Permissions-Policy':'clipboard-write=()'},
@@ -138,6 +140,11 @@ try{
  await embedded.route('https://gallery.test/game',route=>route.fulfill({contentType:'text/html',body}))
  await embedded.goto('https://gallery.test/')
  const frame=embedded.frameLocator('iframe')
+ await frame.locator('body[data-phase=seek]').waitFor()
+ await embedded.keyboard.press('Tab')
+ await embedded.keyboard.press('Space')
+ await frame.getByText('The pearl is split.',{exact:false}).waitFor({timeout:5000})
+ assert.deepEqual(focusErrors,[])
  await frame.locator('#help').click()
  await verifyLinks(frame)
  await frame.locator('#remixFromHelp').click()
