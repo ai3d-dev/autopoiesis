@@ -2,10 +2,10 @@
   "version": 1,
   "slug": "baylight",
   "title": "Baylight",
-  "description": "Two bronze otters guard a broken pearl. Bring their paws together in a photograph, then use its light to wake the Ferry Building. Three tides are waiting.",
-  "controls": "Drag or use the arrows to join the pearl. Press Space to photograph it. Hold the light over three sprouts. Align the branches around the clock and shoot again. Hold Shift to peek or Space after the reveal to compare. R replays.",
-  "credit": "Yosun Chang with OpenAI Codex. Adapted from San Francisco • Ferry Building to Golden Gate by Yosun Chang with OpenAI Codex.",
-  "rights": "The San Francisco world is CC BY 4.0. Its camera and lighting were adapted and original sculptures, games and marine life added. Preserve the source credits and upstream notices. This entry is published for play, study and inspiration. The renderer and third-party components retain their own terms.",
+  "description": "Two bronze otters guard a broken pearl. Join their paws in a photograph, wake the Ferry Building and follow a song into the Lantern Lagoon.",
+  "controls": "Drag or use arrows to join the pearl. Press Space to photograph it. Shine the light on three sprouts. Align the branches and shoot again. Press Enter to visit the tree. Tap the lanterns or use 1–3. Hold the lotus or Space. Drag, scroll or use arrows to explore. M mutes. R replays.",
+  "credit": "Yosun Chang with OpenAI Codex. Adapted from San Francisco • Ferry Building to Golden Gate by Yosun Chang with OpenAI Codex and the procedural artwork Hometree • The Lantern Lagoon.",
+  "rights": "San Francisco is CC BY 4.0. Baylight adapts its cameras and lighting and adds sculptures and marine life. The Lantern Lagoon is original procedural geometry inspired by Avatar. Preserve the source credits and upstream notices. This entry is published for play, study and inspiration. The renderers and third-party components retain their own terms.",
   "world": {
     "coord": "1,3",
     "rev": "edb277d6bf55faee8e2ca513f1fe712166a32ce5"
@@ -24,7 +24,8 @@
       {
         "name": "OpenAI Codex",
         "model": "gpt-6.3-astra",
-        "role": "Added the clock photograph, three tides, living branches, whale emergence, replay clues and tide-specific agent prompts."
+        "role": "Added the clock photograph, three tides, living branches, whale emergence, replay clues and tide-specific agent prompts.",
+        "totalTokens": 12511397
       },
       {
         "name": "OpenAI Codex",
@@ -37,6 +38,39 @@
         "model": "gpt-6.3-astra",
         "role": "Animated the Sun tide shoals.",
         "totalTokens": 796006
+      },
+      {
+        "name": "OpenAI Codex",
+        "model": "gpt-6.3-astra",
+        "totalTokens": 3319361,
+        "role": "Built a procedural Hometree study from the creator’s brief and framed its inspection views."
+      },
+      {
+        "name": "OpenAI Codex",
+        "model": "gpt-6.3-astra",
+        "role": "Refined the canopy, roots, suspended walkways, lighting, lagoon, sky and cameras after inspecting rendered views."
+      },
+      {
+        "name": "OpenAI Codex",
+        "model": "gpt-6.3-astra",
+        "role": "Rebuilt the forest, wood, lanterns and terrain, shaped the mist banks, composed the moonrise and tuned the cameras and lighting."
+      },
+      {
+        "name": "OpenAI Codex",
+        "model": "gpt-6.3-astra",
+        "role": "Adapted the Lantern Lagoon for offline play and built the journey into the tree, musical lantern puzzle, exploration and gift sharing."
+      },
+      {
+        "name": "OpenAI Codex",
+        "model": "gpt-6.3-astra",
+        "role": "Sculpted the winding lotus, its enamel finishes and the three miniature sea creatures.",
+        "totalTokens": 4419258
+      },
+      {
+        "name": "OpenAI Codex",
+        "model": "gpt-6.3-astra",
+        "role": "Composed the waterfront ambience, lantern notes and the sound of the lotus opening.",
+        "totalTokens": 2369736
       }
     ],
     "year": 2026

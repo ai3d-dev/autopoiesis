@@ -42,9 +42,16 @@ try{
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,300))})
   page.on('pageerror',err=>errors.push(err.message))
   page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('Network request '+r.url())})
-  const phase=name=>page.locator('body[data-phase="'+name+'"]').waitFor({timeout:24000})
-  await page.goto(gameURL.href)
+  const phase=async name=>{
+   try{await page.locator('body[data-phase="'+name+'"]').waitFor({timeout:24000})}
+   catch(e){
+    console.error({expected:name,actual:await page.locator('body').getAttribute('data-phase'),focus:await page.evaluate(()=>document.activeElement.id),errors})
+    throw e
+   }
+  }
+  await page.goto(gameURL.href+(first===1?'#gift=MOON-12-221':''))
   await phase('seek')
+  assert.equal(await page.locator('#invitation').isVisible(),first===1)
   await page.keyboard.press('m')
   assert.equal(await page.locator('#sound').getAttribute('aria-label'),'Unmute sound')
   await page.keyboard.press('m')
@@ -118,9 +125,85 @@ try{
   await page.locator('summary').click()
   assert.match(await page.locator('#artifactPrompt').inputValue(),/WorldNeverEnds MCP/)
   await page.locator('#close').click()
+  const click=id=>touch?page.locator('#'+id).tap():page.locator('#'+id).click()
+  if(first===0)await page.keyboard.press('Enter')
+  else await click('enter')
+  await phase('song')
+  await page.keyboard.press('m')
+  await phase('echo')
+  const song=['123','221','312'][first]
+  if(first===0){
+   await page.keyboard.press('3')
+   await phase('retry')
+   await phase('echo')
+   await click('listen')
+   await phase('song')
+   await phase('echo')
+  }
+  assert.ok(await page.locator('#lagoon').isVisible())
+  await page.setViewportSize({width:height,height:width})
+  await page.setViewportSize({width,height})
+  for(const digit of song){
+   if(first===1)await page.keyboard.press(digit)
+   else{
+    const n=Number(digit)-1
+    const scale=Math.min(height,width/1.1)
+    const x=width*.5+scale*.38*(n-1),y=height*.5+scale*[.03,.125,.015][n]
+    if(touch)await page.touchscreen.tap(x,y)
+    else await page.mouse.click(x,y)
+   }
+  }
+  if(first===2){await phase('ascend');await click('skip')}
+  await phase('wind')
+  if(touch){
+   const cdp=await page.context().newCDPSession(page)
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:width*.5,y:height*.44}]})
+   await phase('gift')
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+   await cdp.detach()
+  }else{
+   await page.keyboard.down('Space')
+   await phase('gift')
+   await page.keyboard.up('Space')
+  }
+  assert.match(await page.locator('#goal').textContent(),first===2?/jellyfish/:/whale/)
+  await page.keyboard.press('m')
+  await click('give')
+  await phase('give')
+  await click('animal');await click('enamel')
+  for(const key of '323')await page.keyboard.press(key)
+  await click('audition')
+  await page.locator('#tune .playing').waitFor()
+  await click('share')
+  assert.equal(await page.locator('#link').inputValue(),['SUN-02','SUN-01','MOON-10'][first]+'-323')
+  await click('seed')
+  assert.match(await page.locator('#artifactPrompt').inputValue(),/WorldNeverEnds MCP.*3 · 2 · 3/)
+  assert.match(await page.locator('#prompt').inputValue(),/3 · 2 · 3/)
+  await click('close')
+  await click('back')
+  await phase('gift')
+  await click('explore')
+  await phase('explore')
+  await click('closer')
+  assert.match(await page.locator('#goal').textContent(),/inlet/)
+  await drag(.24,-.2)
+  await click('home')
+  await click('back')
+  await phase('won')
+  await click('create')
+  assert.ok((await page.locator('#prompt').inputValue()).includes(seed))
+  await click('close')
   await page.locator('#replay').click()
   await phase('seek')
   assert.equal(await page.locator('#sealMeter .lit').count(),0)
+  assert.equal(await page.locator('#invitation').isVisible(),false)
+  await click('help')
+  await page.locator('#code').fill('IRIS-13-012')
+  await click('receive')
+  assert.ok(await page.locator('dialog').isVisible())
+  await page.locator('#code').fill('iris-05-222')
+  await page.keyboard.press('Enter')
+  assert.ok(await page.locator('#invitation').isVisible())
   assert.deepEqual(errors,[])
   await page.close()
   console.log('Baylight',tide,'passed offline •',width,height,touch?'touch':'mouse and keyboard')
@@ -142,6 +225,7 @@ try{
  const frame=embedded.frameLocator('iframe')
  await frame.locator('body[data-phase=seek]').waitFor()
  await embedded.keyboard.press('Tab')
+ await frame.locator('#view:focus').waitFor({timeout:5000})
  await embedded.keyboard.press('Space')
  await frame.getByText('The pearl is split.',{exact:false}).waitFor({timeout:5000})
  assert.deepEqual(focusErrors,[])

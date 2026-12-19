@@ -14,11 +14,12 @@
 </head>
 <body data-phase="loading">
 <canvas id="view" aria-label="Move the camera with the arrow keys or by dragging. Use Space for the shutter." tabindex="0"></canvas>
+<canvas hidden id="lagoon" tabindex="0" aria-label="Lantern Lagoon"></canvas>
 <div id="shade"></div>
 <div id="loading"><div class="name">Baylight</div><p id="status" role="status">Building San Francisco…</p></div>
 <div id="hud">
 <header>
- <div class="brand"><span class="name">Baylight</span><span class="divider"></span><span class="tiny place">Ferry Building<br>San Francisco</span></div>
+ <div class="brand"><span class="name">Baylight</span><span class="divider"></span><span class="tiny place"><span id="district">Ferry Building</span><br>San Francisco</span></div>
  <div class="tools">
  <button id="lens" title="Hold Shift to look through the clear lens" aria-label="Hold to peek at the ordinary clock (Shift)">Hold to peek</button>
  <button id="sound" class="round" aria-label="Mute sound" title="Sound (M)"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="waves" d="M16 9q3 3 0 6M19 6q6 6 0 12"/><path id="mute" d="M16 9l6 6m-6 0 6-6"/></svg></button>
@@ -33,8 +34,27 @@
  <div id="goal" role="status">Join the two halves of the pearl</div>
  <div id="guide">Drag the camera or use the arrow keys</div>
  <button id="shutter" aria-label="Take photograph" title="Shutter (Space)"><span></span></button>
- <div id="end"><button id="replay">Play again</button><button id="compare" title="Hold to lower the lens (Space)">Hold to compare</button><button id="create">Remix Baylight</button></div>
+ <div id="end"><button id="replay">Play again</button><button id="compare" title="Hold to lower the lens (Space)">Hold to compare</button><button id="create">Remix</button><button id="enter">Enter the tree</button></div>
+ <div id="composer"><div id="tune" aria-label="Change the three notes"><button></button><button></button><button></button></div><button id="audition" aria-label="Play your melody" title="Play your melody"><svg viewBox="0 0 24 24"><path d="M6 4l13 8-13 8z"/></svg></button></div>
+ <div id="voyage">
+  <button id="skip">Skip flight</button>
+  <button id="listen">Hear it again</button>
+  <button id="wind">Hold to wind</button>
+  <div id="present">
+   <button id="explore">Explore</button><button id="newGame">Remix</button><button id="give" class="gold">Leave a gift</button>
+  </div>
+  <div id="travel">
+   <button id="farther" aria-label="Previous view">←</button><button id="home">Keepsake</button><button id="closer" aria-label="Next view">→</button>
+  </div>
+  <div id="design">
+   <button id="animal" title="Change the creature"></button><button id="enamel" title="Change the enamel"></button>
+   <button id="share" class="gold">Seal &amp; share</button>
+  </div>
+ </div>
 </footer>
+<button id="back">Back to Bay</button>
+<div id="score" class="tiny" role="status"></div>
+<div id="invitation" class="tiny" hidden>A gift sleeps in the tree</div>
 </div>
 <div id="flash"></div>
 <dialog id="info">
@@ -46,8 +66,19 @@
 <div id="how"><h2>A trick of perspective</h2>
 <p>Two bronze otters guard a broken pearl. They stand at different distances. Move your camera until their paws meet in the viewfinder, then press the shutter.</p><p>Sweep the light over the Ferry Building. Hold it where the roots glow. The first root chooses which of three tides will visit. Try a different first root when you return.</p>
 <p>Two branches will grow at different distances. Move your camera until both pairs of golden buds meet around the clock. Hold Shift or the peek button to see the ordinary tower. Take a second photograph.</p>
-<p class="controls">Drag or arrow keys to move · Space to shoot<br>M to mute · R to restart · Esc to close</p>
+<p>Enter the tree. Listen for three chimes or watch the pearls light up. Ring the lanterns in the same order, then wind the lotus to open it. You can design a gift for a friend, who can use the link or enter the code here.</p>
+<div class="choices"><input id="code" aria-label="Gift code" placeholder="Gift code" maxlength="16" autocomplete="off" spellcheck="false"><button id="receive">Use code</button></div>
+<p id="receipt" role="status"></p>
+<p class="controls">Drag or arrow keys to move · Space to shoot or wind<br>Enter to visit the tree · 1, 2, 3 to ring the lanterns<br>Drag to look · Arrows or scroll to fly<br>M to mute · R to restart · Esc to close</p>
 <div class="choices"><button id="restart">Start over</button><button id="remixFromHelp">Remix Baylight</button></div></div>
+<div id="parcel" hidden>
+<h2>A secret for a friend</h2>
+<p id="delivery">Send them this link, or give them the code to enter under <b>?</b> in Baylight. Their path through the tree will play your tune.</p>
+<p id="stamp" class="tiny"></p>
+<textarea readonly id="link" rows="3" aria-label="Gift link"></textarea>
+<div class="choices"><button id="copyLink" data-field="link" class="gold">Copy link</button><button id="seed">Remix this gift</button></div>
+<p class="controls">The gift lives in the code. Nothing is uploaded.</p>
+</div>
 <div id="remix" hidden><h2>Plant another mystery</h2>
 <p>Give your coding agent this prompt and change the secret you want the Bay to keep.</p>
 <textarea readonly id="prompt" aria-label="Game remix prompt" rows="6">Read the contribution guide at https://github.com/ai3d-dev/autopoiesis and games/baylight/AGENTS.md. Make a new, separately named 3D game in this collection. Take this seed from Baylight and reinterpret it in a different neighborhood — a pocket mirror that steers a shoal of gold past the last ferry. Invent a tactile object that lets a player change the tide, one clever spatial puzzle and a living secret revealed by light. Keep the city’s source credit and revision. Build the game for offline play, test it with mouse and touch, then show me the preview and prepare the files for a GitHub pull request. Wait for my approval to publish.</textarea>
@@ -60,9 +91,10 @@
  <div class="choices"><button id="copyArtifact" data-field="artifactPrompt">Copy 3D prompt</button>
  <a target="_blank" rel="noopener noreferrer" href="https://worldneverends.com/?studio=connect">Connect AI ↗</a></div>
 </details></div>
-<p class="credits"><a href="https://worldneverends.com/go/1,3?rev=edb277d6bf55faee8e2ca513f1fe712166a32ce5" target="_blank" rel="noopener noreferrer">San Francisco • Ferry Building to Golden Gate</a> by Yosun Chang with OpenAI Codex, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Adapted with new sculptures, lighting and architecture. Built with Sculta and World Never Ends.</p>
+<p class="credits"><a href="https://worldneverends.com/go/1,3?rev=edb277d6bf55faee8e2ca513f1fe712166a32ce5" target="_blank" rel="noopener noreferrer">San Francisco • Ferry Building to Golden Gate</a> by Yosun Chang with OpenAI Codex, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Adapted with new sculptures, lighting and architecture. Lantern Lagoon by Yosun Chang with OpenAI Codex. Built with Sculta and World Never Ends.</p>
 </dialog>
 <script id="notices" type="text/plain">__NOTICES__</script>
+<script id="lagoon-scene" type="application/octet-stream">__LAGOON__</script>
 <script id="scene" type="application/octet-stream">__ASSET__</script>
 <script>/*script*/</script>
 </body>

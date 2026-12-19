@@ -6,7 +6,7 @@ Play at https://autopoiesis.worldneverends.com/baylight/ or open index.html offl
 
 At dusk, two bronze otters stand on separate plinths. Each holds half of a pearl. The camera can do something your hands cannot. From a single spot, two objects six metres apart touch. The completed pearl becomes a projector. The stone of the Ferry Building briefly behaves like living tissue. Two boughs grow out of the illuminated stone. Only a second photograph, taken where their golden buds meet around the clock, can bring the living Bay into the sky. Lower the lens and the ordinary skyline returns.
 
-The game is about interdependence. Try to make the player understand the relationship before telling them what it means.
+Enter the tree and the city answers in three notes. Each lantern flashes and swings when struck. Repeat the melody and a mechanical lotus waits in the branches. Wind it open to find a creature small enough to send to a friend.
 
 ## What the geometry does
 
@@ -16,11 +16,15 @@ The game is about interdependence. Try to make the player understand the relatio
 - In boughs.js, the tips are 108 and 66 metres from the same eye. The two rays that meet the top and bottom buds must line up at once. The first root sets the initial offset and the color of the iris. On replay, new starting points on the façade leave the tip geometry intact.
 - The left root calls a mother and calf, the clock calls a golden shoal and the right root calls a bloom of jellyfish. Each gives a different seed to the next game. Try letting the player's first choice change the meaning of their last gesture.
 - In tree.js the light continues through bark. The cypress, whale and jellyfish in whale.js and estuary.js occupy the same 3D scene as the modern city. The player can compare the worlds without moving the camera.
+- In lagoon.js the order of the awakened roots becomes a melody in a second 3D scene. In lanterns.js each bell swings around its suspension point. One, two or three pearls identify the bell independently of sound and color. In keepsake.js the hinged petals turn a sustained press into a reveal.
+- A gift replaces the melody with a friend's tune. Its code encodes the creature, finish and three notes. For example, `MOON-01-231` gives a whale calf in peacock enamel and rings the middle, right and left bells in turn. This works offline. A new game could pass along a wind direction or a tide chart that changes its first puzzle.
 - The city comes from https://worldneverends.com/go/1,3?rev=edb277d6bf55faee8e2ca513f1fe712166a32ce5 . The recipe and its citations are preserved in the compressed city package. See game.json, README.md and NOTICES.txt before reuse.
 
 ## Play and verify
 
-Drag or use the arrows to frame the pearl and press Space. Let the beam rest on the sprouts. Drag to bring both pairs of buds together and photograph the clock. Hold Shift to peek before the shutter or Space after the reveal. Press R to replay. With Node 24 and Chrome, run `npm ci --ignore-scripts`, `npm run build` and `npm test` in this folder. Verify all three choices, missed shots, resizing, replay, keyboard and touch, reduced motion and manual copying in a sandboxed frame.
+Drag or use the arrows to frame the pearl and press Space. Let the beam rest on the sprouts. Bring both pairs of buds together and photograph the clock. Hold Shift to peek before the shutter or Space after the reveal. Enter the tree with Enter. Tap the lanterns or use keys 1–3, then hold the lotus or Space. Explore by dragging, scrolling or using the arrows. M toggles sound and R replays.
+
+With Node 24 and Chrome, run `npm ci --ignore-scripts`, `npm run build` and `npm test` in this folder. Verify all three tides, missed shots, a wrong note, replay, resizing, touch, keyboard, muted play and reduced motion. Make a gift, copy its link manually in a sandboxed frame and use the short code in Help in a fresh offline copy. Check that the melody, creature and finish match.
 
 ## Start somewhere else
 
