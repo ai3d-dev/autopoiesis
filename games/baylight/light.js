@@ -1,3 +1,4 @@
+import {projectionArt} from './projection-art.js'
 import * as T from 'three'
 import {createAnchor,resolveAnchor,presetsFor,exportProjectionMaps} from './vendor/player.mjs'
 import {tides} from './boughs.js'
@@ -129,7 +130,9 @@ export function lighthouse(world,source){
  const frame=resolveAnchor(source,createAnchor(source,panel.anchor))
  const {mask,features}=exportProjectionMaps(world,source.recipe,{frame,width:1536,height:588,...panel.mapping})
  const marks=[0,1,2].map(sprout)
- const u={occlusion:{value:new T.CanvasTexture(mask)},stone:{value:new T.CanvasTexture(features)},veins:{value:sapwood()},
+ const vectors=()=>({value:marks.map(()=>new T.Vector3())})
+ const u={artActive:{value:0},artTouch:{value:new T.Vector3()},artLayers:vectors(),artColors:vectors(),
+  occlusion:{value:new T.CanvasTexture(mask)},stone:{value:new T.CanvasTexture(features)},veins:{value:sapwood()},
   spot:{value:new T.Vector2()},t:{value:0},dawn:{value:0},lightLevel:{value:1},roots:{value:marks.map(m=>m.pulse)}}
  const wall=new T.Mesh(new T.PlaneGeometry(...[frame.right,frame.up].map(v=>Math.hypot(...v))),new T.ShaderMaterial({
   ...glow,uniforms:u,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,vertexShader,
@@ -137,11 +140,18 @@ export function lighthouse(world,source){
     uniform vec2 spot;
     uniform vec3 roots[3];
     uniform sampler2D occlusion,stone,veins;
-    uniform float t,dawn,lightLevel;
+    uniform float t,dawn,lightLevel,artActive;
+    ${projectionArt}
     void main(){
      float lit=texture2D(occlusion,v).g;
      if(lit<.001)discard;
      vec2 p=(v-.5)*vec2(205.,78.5)+vec2(0.,39.);
+     if(artActive>.5){
+      float masonry=texture2D(stone,v).g;
+      float bevel=length(vec2(dFdx(masonry),dFdy(masonry)));
+      gl_FragColor=vec4(projectedArt(p,t,bevel)*lit*.76,1.);
+      return;
+     }
      float d=length(p-spot);
      float k=sin(p.y*.58+cos(p.x*.37+t)*1.8+t*1.27)+.75*cos(.74*p.x+sin(p.y*.34-t)+t*1.21);
      float network=pow(1.-abs(k)*.54,8.);
@@ -192,6 +202,7 @@ export function lighthouse(world,source){
  const seeds=[[-54,10.7],[0,36.19],[54,10.7]]
  marks.forEach(m=>group.add(m.root))
  function reset(round){
+  u.artActive.value=0
   group.visible=false
   aim.set(0,-.14)
   marks.forEach((m,i)=>{
@@ -204,6 +215,7 @@ export function lighthouse(world,source){
   })
  }
  function update(t,dt,dawn,discover,searching=false,level=1){
+  u.artActive.value=0
   u.lightLevel.value=level
   group.visible=true
   c.updateMatrixWorld()
@@ -237,5 +249,5 @@ export function lighthouse(world,source){
    'Hold your light over the sprout on the right wing.'][i]??'Follow the light through the stone.'
  }
  const sideRoots=()=>[marks[0].pos.x,marks[2].pos.x]
- return {reset,update,aim,group,hint,sideRoots}
+ return {reset,update,aim,group,hint,sideRoots,art:u}
 }

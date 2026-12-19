@@ -283,3 +283,60 @@ body:not(:is([data-phase=gift],[data-phase=answer],[data-phase=call],[data-phase
  #duet #duetMode{font-size:13px}
 }
 #callback{margin:0 0 10px;width:100%;padding:9px 11px;pointer-events:auto;border:1px solid #88d9c688;border-radius:8px;background:#061723;color:var(--ivory);font:500 16px Manrope,sans-serif;user-select:text}
+
+/* A connected score starts at the play button. */
+#duet.linked>:not(h2,#duetName,#duetLead,#playReply){display:none}
+#giftArt{color:var(--tide);margin-bottom:12px}
+[data-phase=gift] #duetActions{flex-wrap:wrap}
+[data-phase=gift] #duetActions:has(#returnTurn:not([hidden])) #conduct{display:none}
+body:not([data-phase=projection]) :is(#art,#artBack,#artDuet),
+body[data-phase=projection] :is(#help,#steps,#finder,footer,#back,#invitation,#roundTag){display:none}
+[data-phase=projection] #shade{background:linear-gradient(#010a21a6,transparent 21%,transparent 59%,#020717ed)}
+#art{position:absolute;bottom:max(3.8vh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(92%,520px);text-align:center;text-shadow:0 2px 8px #02091b}
+#artTitle{font:italic clamp(26px,4vh,42px)/1.1 Georgia,serif;letter-spacing:-.03em;text-wrap:balance;overflow-wrap:anywhere}
+#artCue{font-size:clamp(12px,1.65vh,16px);margin:6px 0 14px;overflow-wrap:anywhere}
+#artForm,#artInks,#artButtons{display:flex;gap:8px;align-items:center;justify-content:center}
+#artForm{padding:5px 5px 5px 17px;border:1px solid #97e5f39e;border-radius:64px;background:#07172ede;box-shadow:0 6px 34px #0006}
+#artInks{gap:3px}
+#artInks i{width:8px;height:16px;transform:skewX(-18deg)}
+#artWord{pointer-events:auto;touch-action:auto;user-select:text;min-width:0;flex:auto;font:500 16px Manrope,sans-serif;color:#fff;background:none;padding:6px 4px;border:none}
+#artWord::placeholder{color:#b9c6d8}
+#artForm:focus-within{border-color:var(--tide);box-shadow:0 0 13px #69fffd4d}
+#artWord:focus{outline:none}
+#artButtons{margin-top:9px;gap:4px;flex-wrap:wrap}
+#artButtons button,#artBack,#artDuet{font-size:13px;padding:10px 15px}
+#art button:disabled{opacity:.6;cursor:default}
+#artEditor h2{margin-top:0}
+#artEditor pre,#artScore{font:13px/1.55 Plex,monospace;white-space:pre-wrap}
+#artError{color:var(--honey)}
+#artLink[hidden]{display:none}
+@media(max-width:525px){
+ #artButtons button{font-size:12px;padding:10px 9px}
+ [data-phase=projection] :is(.divider,.place){display:none}
+ #artEditor .choices button{font-size:12px;padding:12px 14px}
+}
+@media(max-height:640px){
+ #art{bottom:2vh}
+ #artButtons{margin-top:4px}
+ #artCue{margin:4px 0 6px}
+ #artTitle{font-size:22px}
+ #artForm{padding-block:2px}
+ #artKeep{padding:10px 16px}
+ #artButtons button{padding-block:8px}
+}
+@media(max-height:465px){
+ #artTitle,#artCue{display:none}
+ #art{display:flex;align-items:center;justify-content:center;width:96%;gap:6px}
+ #artButtons{flex-wrap:nowrap;margin-top:0}
+ #artButtons button{white-space:nowrap;font-size:11px;padding-inline:8px}
+ #artForm{min-width:0;max-width:370px}
+ #artInks{display:none}
+}
+
+#artDuet{color:var(--tide);font-variant-numeric:tabular-nums}
+@media(max-width:485px){
+ [data-phase=projection] .name{font-size:26px}
+ [data-phase=projection] header{inset-inline:12px}
+ #artDuet,#artBack{padding:10px;font-size:12px}
+}
+@media(max-width:349px){[data-phase=projection] .brand{display:none}}

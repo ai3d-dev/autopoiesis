@@ -5,7 +5,9 @@ import {readFile} from 'node:fs/promises'
 import {PerspectiveCamera,Vector3} from 'three'
 import {makeKeepers} from './otter.js'
 import {makeBoughs,dialY} from './boughs.js'
-import {answer,isOpening,offspring,parseReply,scoreText,tree} from './duet.js'
+import {opening,lightGift,fromGift,parseArt,scoreArt,riff} from './projection.js'
+import {readTurn,turnLink} from './app-turn.js'
+import {answer,isOpening,offspring,parseDuetTurn,parseReply,scoreText,tree} from './duet.js'
 
 const verse=[
  'MOON-01-122',
@@ -15,6 +17,27 @@ const verse=[
 ].join('\n')
 const sample={tide:0,pattern:0,notes:[0,1,1]}
 const decode=text=>text==='MOON-01-122'?sample:null
+const link=verse.replace('122','122?2')+'\ntrail=13'
+const linked=parseDuetTurn(readTurn(new URL(turnLink('swap',link)).hash).text,decode)
+assert.deepEqual(linked.gift,sample)
+assert.equal(linked.trail,'13')
+for(const bad of [verse,link+'4',link+'\ntrail=12','MOON-01-122?1'])assert.equal(parseDuetTurn(bad,decode),null)
+for(const bad of ['!','_w','AA','a'.repeat(2200),'eA&turn=eg'])assert.equal(readTurn('#prompt=projection&turn='+bad).text,'')
+const art=parseArt(opening)
+assert.equal(scoreArt(art),opening)
+const poem=opening.replace(art.title,'海の光')
+assert.equal(readTurn(new URL(turnLink('projection',poem)).hash).text,poem)
+for(const bad of ['speed 0','speed 2.1','speed NaN','speed 1\nalert(1)','speed 1\nstars 2 35']){
+ assert.equal(parseArt(opening.replace('speed 0.86',bad)),null)
+}
+assert.equal(parseArt(opening.replace('spiral 5 0','spiral 17 0')),null)
+assert.equal(parseArt(opening.replace('spiral 5 0','spiral 2 361')),null)
+const gold=fromGift('SUN-02-232')
+assert.notDeepEqual(gold.layers,fromGift('SUN-02-233').layers)
+const hot=riff(gold,'slow fire'),cold=riff(gold,'ocean stars')
+assert.ok(hot.speed<gold.speed)
+assert.notDeepEqual(lightGift(hot),lightGift(cold))
+assert.deepEqual(lightGift(hot),lightGift(parseArt(scoreArt(hot))))
 const parsed=parseReply(verse,decode)
 assert.equal(scoreText('MOON-01-122',parsed.paths),verse)
 assert.equal(parseReply('MOON-01-122',decode).paths,tree)
@@ -411,7 +434,7 @@ try{
   await click('help')
   await page.locator('#code').fill('IRIS-13-012')
   await click('receive')
-  assert.ok(await page.locator('dialog').isVisible())
+  assert.ok(await page.locator('#info').isVisible())
   await page.locator('#code').fill('iris-05-222')
   await page.keyboard.press('Enter')
   assert.ok(await page.locator('#invitation').isVisible())
@@ -425,6 +448,20 @@ try{
  await quick.goto(gameURL.href+'#duet=SUN-02-232')
  await quick.locator('#duet').waitFor()
  assert.match(await quick.locator('#duetPrompt').inputValue(),/SUN-02-232, an amber goldfish/)
+ await quick.locator('#giftArt').click()
+ await quick.locator('body[data-phase=projection]').waitFor()
+ assert.equal(await quick.locator('#artTitle').textContent(),gold.title)
+ await quick.locator('#artWord').fill('slow fire')
+ assert.equal(await quick.locator('#artScore').inputValue(),scoreArt(hot))
+ await quick.locator('#artKeep').click()
+ await quick.locator('#artBack').click()
+ assert.match(await quick.locator('#duetPrompt').inputValue(),/SUN-02-232/)
+ await quick.locator('#giftArt').click()
+ await quick.locator('#artWord').fill('ocean stars')
+ await quick.locator('#artDuet').click()
+ await quick.locator('#duet').waitFor()
+ const nextNotes=lightGift(cold).notes.map(n=>n+1).join('')
+ assert.ok((await quick.locator('#duetName').textContent()).endsWith('-'+nextNotes))
  await quick.locator('#treeReply').click()
  await quick.locator('body[data-phase=answer]').waitFor()
  await quick.locator('#back').click()
@@ -452,6 +489,13 @@ try{
  await embedded.keyboard.press('Space')
  await frame.getByText('The pearl is split.',{exact:false}).waitFor({timeout:5000})
  assert.deepEqual(focusErrors,[])
+ await frame.locator('#help').click()
+ await frame.locator('#quickArt').click()
+ await frame.locator('#artWord').fill('slow fire')
+ await frame.locator('#artWord').press('Enter')
+ assert.equal(await frame.locator('#artWord').inputValue(),'')
+ assert.equal(await frame.locator('#artScore').inputValue(),scoreArt(riff(art,'slow fire')))
+ await frame.locator('#artBack').click()
  await frame.locator('#help').click()
  await verifyLinks(frame)
  await frame.locator('#remixFromHelp').click()

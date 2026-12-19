@@ -1,4 +1,5 @@
-import {answer,offspring,invitation,isOpening,musicRequest,parseReply,scoreText,tree} from './duet.js'
+import {answer,offspring,invitation,isOpening,keptTrail,musicRequest,parseReply,scoreText,tree} from './duet.js'
+import {embedded,sendTurn} from './app-turn.js'
 const $=id=>document.getElementById(id)
 const choices=[...$('branches').children]
 const shift={'+':'one higher','-':'one lower','=':'the same note'}
@@ -8,9 +9,12 @@ const title=['Whales','Goldfish','Jellyfish']
 export function makeDuet({current,encode,decode,animals,enamels,openInfo,start,finish,cancel,ring,sound,focus}){
  let paths=null,history=[],count=0,outcome='',run=null,beat=0,source=''
  const tag=$('roundTag')
+ const review=$('returnTurn')
  function reset(){
   paths=null;history=[];count=0;outcome='';source='';run=null
   tag.hidden=true
+  review.hidden=true
+  $('duet').classList.remove('linked')
   $('reply').value=''
   $('duetMode').selectedIndex=0
   $('callback').value=''
@@ -22,7 +26,18 @@ export function makeDuet({current,encode,decode,animals,enamels,openInfo,start,f
   $('playOn').textContent=paths?'Play on':'Play a duet'
   $('conduct').hidden=!paths
   $('conduct').textContent=history.at(-1)?.guess!=null?'Tell my partner':'New verse'
-  return history.at(-1)?.code===code?outcome:''
+  const kept=history.at(-1)?.code===code
+  review.hidden=!embedded||!kept
+  return kept?outcome:''
+ }
+ // Only return choices from play, never the partner's free text or a draft
+ // gift still being edited. The host shows this for review before sending.
+ review.onclick=()=>{
+  const last=history.at(-1)
+  if(!embedded||!last||last.code!==encode(current()))return
+  const prediction=last.guess==null?'':last.guess===last.tide?' You guessed correctly.':' You guessed '+title[last.guess].toLowerCase()+' instead.'
+  sendTurn('I kept '+title[last.tide].toLowerCase()+'.'+prediction+(last.chorus?' All three tides sang together!':'')+
+   '\nGift '+last.code+'\ntrail='+keptTrail(history))
  }
  function updatePrompt(){
   const gift=current()
@@ -43,9 +58,10 @@ export function makeDuet({current,encode,decode,animals,enamels,openInfo,start,f
  reply.oninput=checkTurn
  function invite(){
   const gift=current(),code=encode(gift)
-  if(source!==code)reply.value=''
+  if(source!==code||$('duet').classList.contains('linked'))reply.value=''
+  $('duet').classList.remove('linked')
   source=code
-  $('duetLead').textContent=count?'Choose your next turn. Copy the invitation into your chat to share what you kept.':'Can your agent guess your ending? Copy the invitation into your AI chat.'
+  $('duetLead').textContent='With World Never Ends connected, ask “Play a Baylight duet with me. My gift is '+code+'.” Or copy the invitation below.'
   reply.placeholder='Look for '+code+' followed by three lines of music.'
   $('reminder').value=musicRequest(code)
   $('copyReminder').textContent='Copy reminder'
@@ -61,6 +77,21 @@ export function makeDuet({current,encode,decode,animals,enamels,openInfo,start,f
   $('songText').value=paths?scoreText(code,paths):''
   openInfo('duet')
   $('duetPrompt').scrollTop=0
+ }
+ function fromApp(link){
+  if(link){
+   history=Array.from(link.trail,n=>({tide:Number(n)-1,first:Number(n)-1}))
+   count=history.length
+  }
+  invite()
+  reply.value=link?.music??''
+  checkTurn()
+  if(!link){
+   $('replyError').textContent='This duet link is incomplete. Paste all four music lines or ask your partner for a new link.'
+   return
+  }
+  $('duet').classList.add('linked')
+  $('duetLead').textContent='Your partner has predicted your ending. Listen to the gift, then answer the three lanterns. Which ending will you keep?'
  }
  function begin(gift,score,guess=null){
   $('info').close()
@@ -182,5 +213,5 @@ export function makeDuet({current,encode,decode,animals,enamels,openInfo,start,f
   }
  }
  function stop(){run=null;cancel()}
- return {reset,label,repeat,play,tick,stop,invite,keep,choices,get active(){return !!run},get voices(){return run?.voices}}
+ return {reset,label,repeat,play,tick,stop,invite,fromApp,keep,choices,get active(){return !!run},get voices(){return run?.voices}}
 }
