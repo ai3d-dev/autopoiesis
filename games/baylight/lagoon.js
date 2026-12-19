@@ -9,6 +9,11 @@ const tideNames=['MOON','SUN','IRIS']
 const animals=['Whale calf','Goldfish','Jellyfish']
 const enamels=['Peacock','Amber','Violet','Jade','Rose','Cobalt','Lime','Orchid','Indigo','Ochre','Copper','Spruce']
 const stories=['The smallest whale in the Bay','A goldfish with a ferry light','A jellyfish full of stars']
+const ideas=[
+ 'What if the calf’s song could lead a lost ferry home through the fog?',
+ 'What if each note made the goldfish light another window on Telegraph Hill?',
+ 'What if the jellyfish could put the stars back over the Mission, one note at a time?'
+]
 const digits=notes=>notes.map(n=>n+1).join('')
 const encode=({tide,pattern,notes})=>tideNames[tide]+'-'+String(pattern+1).padStart(2,'0')+'-'+digits(notes)
 function decode(code){
@@ -21,6 +26,14 @@ export function makeLagoon({unpack,phaseTo,sound,reduce,fade,returnToBay,openInf
  const canvas=$('lagoon'),view=$('view'),score=$('score'),held=new Set()
  const city=$('district').textContent
  const originalArtifact=$('artifactPrompt').defaultValue
+ const originalGame=$('prompt').defaultValue
+ const originalIdea=$('giftIdea').textContent
+ function clearGift(){
+  $('giftIdentity').hidden=true
+  $('giftIdea').textContent=originalIdea
+  $('artifactPrompt').value=originalArtifact
+  if(at==='give'||at==='gift'||at==='explore')$('prompt').value=originalGame
+ }
  const look=new Vector2(),offset=new Vector2()
  let world,lens,bells,haven,loading,views,ready=false,active=false
  let at='',age=0,time=0,firstFrame=true,slow=0,density=1
@@ -56,7 +69,7 @@ export function makeLagoon({unpack,phaseTo,sound,reduce,fade,returnToBay,openInf
   $('district').textContent=city
   document.body.classList.remove('inside')
   view.hidden=false;canvas.hidden=true
-  $('artifactPrompt').value=originalArtifact
+  clearGift()
   announce()
  }
  function size(){
@@ -81,6 +94,7 @@ export function makeLagoon({unpack,phaseTo,sound,reduce,fade,returnToBay,openInf
   view.focus({preventScroll:true})
  }
  function enter(order){
+  clearGift()
   active=true;firstFrame=true
   canvas.hidden=true;view.hidden=false
   document.body.classList.add('inside')
@@ -152,14 +166,21 @@ export function makeLagoon({unpack,phaseTo,sound,reduce,fade,returnToBay,openInf
   focus()
  }
  function prompts(){
-  const spec='a '+enamels[gift.pattern].toLowerCase()+' enamel lotus that opens to reveal a tiny '+animals[gift.tide].toLowerCase()+
-   ' when the bells ring '+digits(gift.notes).split('').join(' · ')
-  $('prompt').value=$('prompt').defaultValue.replace('a pocket mirror that steers a shoal of gold past the last ferry',spec)
-  $('artifactPrompt').value=originalArtifact.split('Sculpt')[0]+'Sculpt '+spec+'. Give it real hinges, a winding ring and an engraved pedestal. Place it in a bay window above the water. Set close and distant viewpoints. Verify the sightlines. Save the private draft and show me the preview. Keep it unpublished.'
+  const code=encode(gift),notes=digits(gift.notes).split('').join(' · ')
+  const creature=animals[gift.tide],finish=enamels[gift.pattern],idea=ideas[gift.tide]
+  $('giftIdentity').hidden=false
+  $('giftName').textContent=creature+' in '+finish.toLowerCase()+' enamel'
+  $('giftNotes').textContent=code+'  /  '+notes
+  $('giftIdea').textContent=$('parcelIdea').textContent=idea
+  const spec='my Baylight gift ('+code+'), a clockwork lotus in '+finish.toLowerCase()+' enamel that opens to reveal a tiny '+creature.toLowerCase()+
+   ' when the bells ring '+notes
+  const seed=spec+'. '+idea+' Turn the three notes into a clue the next player can discover'
+  $('prompt').value=originalGame.replace('a pocket mirror that steers a shoal of gold past the last ferry',seed)
+  $('artifactPrompt').value=originalArtifact.split('Sculpt')[0]+'Sculpt '+spec+'. Show it open in a bay window above the water. Give it real hinges, a winding ring and three bells. Engrave the note sequence on the pedestal. Set close and distant viewpoints. Verify the sightlines. Use save_draft to create a new private draft and show me the preview. Keep it unpublished.'
  }
  function present(){
   clear();prompts()
-  set('gift',stories[gift.tide],incoming?'Someone left this for you. Drag to turn it.':'A gift from the tree. Drag to turn it.')
+  set('gift',stories[gift.tide],(incoming?'Someone left this for you. ':'Drag to turn it. ')+'Your AI can turn its song into a new game.')
   focus()
  }
  function describe(){
@@ -220,7 +241,7 @@ export function makeLagoon({unpack,phaseTo,sound,reduce,fade,returnToBay,openInf
   }else $('info').close()
  }
  $('code').onkeydown=e=>{if(e.key==='Enter')$('receive').click()}
- $('newGame').onclick=$('seed').onclick=()=>openInfo(true)
+ $('newGame').onclick=$('growDesign').onclick=$('seed').onclick=()=>openInfo(true)
  $('listen').onclick=()=>listen()
  $('back').onclick=()=>at==='give'?present():exit()
  $('skip').onclick=()=>{if(at==='arriving')listen();else if(at==='ascend')perch()}

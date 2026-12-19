@@ -15,10 +15,16 @@ Enter the tree and the city answers in three notes. Each lantern flashes and swi
 - In light.js one revision-locked façade receives the beam. The mask clips light to stone. The feature image catches real architectural edges. A ray from the pointer intersects that plane. Each root blooms after a short dwell.
 - In boughs.js, the tips are 108 and 66 metres from the same eye. The two rays that meet the top and bottom buds must line up at once. The first root sets the initial offset and the color of the iris. On replay, new starting points on the façade leave the tip geometry intact.
 - The left root calls a mother and calf, the clock calls a golden shoal and the right root calls a bloom of jellyfish. Each gives a different seed to the next game. Try letting the player's first choice change the meaning of their last gesture.
-- In tree.js the light continues through bark. The cypress, whale and jellyfish in whale.js and estuary.js occupy the same 3D scene as the modern city. The player can compare the worlds without moving the camera.
+- In tree.js the same sculpted roots, leaves, lantern houses and hanging flowers that you visit in the lagoon land behind the Ferry Building. The tree descends as a single rigid object. The splash, the light running up the bark and the swinging filaments respond to contact. The whale and jellyfish in whale.js and estuary.js occupy the same scene as the modern city. The player can compare the worlds without moving the camera.
 - In lagoon.js the order of the awakened roots becomes a melody in a second 3D scene. In lanterns.js each bell swings around its suspension point. One, two or three pearls identify the bell independently of sound and color. In keepsake.js the hinged petals turn a sustained press into a reveal.
 - A gift replaces the melody with a friend's tune. Its code encodes the creature, finish and three notes. For example, `MOON-01-231` gives a whale calf in peacock enamel and rings the middle, right and left bells in turn. This works offline. A new game could pass along a wind direction or a tide chart that changes its first puzzle.
 - The city comes from https://worldneverends.com/go/1,3?rev=edb277d6bf55faee8e2ca513f1fe712166a32ce5 . The recipe and its citations are preserved in the compressed city package. See game.json, README.md and NOTICES.txt before reuse.
+
+## The Autopoiesis experiment
+
+Can an ending become another game? Open the lotus and choose **Make a game**. The prompt gives a new agent the creature, its finish, the bell sequence and the gift code. Turn one of those details into a rule the player can discover. For example, three notes could light the windows a ferry needs to find its way home. Let the player finish with a new gift and a prompt of their own.
+
+Test the handoff in a fresh conversation. A coding agent can build and test a separate playable folder. For a private 3D study instead, give the keepsake prompt to a World Never Ends MCP connection. Verify that the draft or game carries the specific gift. Keep drafts private and review the files with the creator before public submission.
 
 ## Play and verify
 

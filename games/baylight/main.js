@@ -6,7 +6,7 @@ import {makeShoal} from './shoal.js'
 import {makeOtter} from './otter.js'
 import {makeSound} from './sound.js'
 import {lighthouse} from './light.js'
-import {makeTree} from './tree.js'
+import {makeTree,contactTime} from './tree.js'
 import {makeWhale} from './whale.js'
 import {makeEstuary} from './estuary.js'
 
@@ -20,21 +20,21 @@ async function unpack(id){
  return data
 }
 async function loadWorld(){
- const data=await unpack('scene')
+ const [data,lagoonData]=await Promise.all([unpack('scene'),unpack('lagoon-scene')])
  const world=await composeVisit(data.recipe,{canvas:$('view'),buildGeometry:async()=>({parts:data.parts,graph:null})})
- return {world,recipe:data.recipe,coord:data.coord,rev:data.rev}
+ return {world,lagoonData,recipe:data.recipe,coord:data.coord,rev:data.rev}
 }
 loadWorld().then(play).catch(failed)
 function failed(error){console.error(error);$('status').textContent=error.message.includes('WebGL')?'Enable graphics acceleration in a WebGL 2 browser.':'The waterfront could not load. Refresh to try again.'}
 
-function play({world,recipe,coord,rev}){
+function play({world,lagoonData,recipe,coord,rev}){
  const {s,c,r}=world
  const view=$('view'),info=$('info'),sound=makeSound($('sound'))
  const {clamp,lerp,smootherstep}=T.MathUtils
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
  const tide={value:0}
  const projection=lighthouse(world,{recipe,coord,rev})
- const grove=makeTree(),sea=makeEstuary(),whale=makeWhale()
+ const grove=makeTree(lagoonData),sea=makeEstuary(),whale=makeWhale()
  const garden=makeBoughs(),calf=makeWhale(),school=makeShoal(),bloom=makeEstuary(true)
  const living=[grove,whale,sea,calf,school,bloom]
  s.add(garden.root,...living.map(item=>item.root))
@@ -105,7 +105,7 @@ function play({world,recipe,coord,rev}){
   view.setAttribute('aria-label',goal+'. '+guide)
  }
  const order=[]
- const lagoon=makeLagoon({unpack,phaseTo,sound,reduce,fade,openInfo,returnToBay:()=>won()})
+ const lagoon=makeLagoon({unpack:()=>lagoonData,phaseTo,sound,reduce,fade,openInfo,returnToBay:()=>won()})
  function enter(){
   if(phase!=='won'||$('enter').disabled)return
   clearInput()
@@ -388,19 +388,27 @@ function play({world,recipe,coord,rev}){
   animal.root.visible=t>.2
   animal.update(t)
  }
+ // Keep the landing above the controls on a tall screen without changing
+ // the projection or the two photographic puzzles.
+ const finalAim=()=>lerp(41,59,smootherstep(c.aspect,.45,1.1))
+ const finalWidth=()=>Math.min(215,lerp(143,152,smootherstep(c.aspect,.45,1.1))+c.aspect*48)
  function reveal(dt){
   const elapsed=time-(phase==='won'?wait:opened)
   const t=reduce.matches?6:elapsed
   const rise=smootherstep(t,.68,4.6)
   const extra=Math.max(0,(1.4-c.aspect)*5)*rise
-  c.position.set(lastView.x+rise*(reduce.matches?0:Math.sin(time*.17)*5.7),lerp(dialY,26,rise)+lastView.y,140+extra)
-  c.lookAt(lastView.x*.23,lerp(dialY,54,rise)+lastView.y*.54,0)
+  c.position.set(lastView.x+rise*(reduce.matches?0:Math.sin(time*.17)*5.7),lerp(dialY,36,rise)+lastView.y,140+extra)
+  c.lookAt(lastView.x*.23,lerp(dialY,finalAim(),rise)+lastView.y*.54,0)
   c.rotateX(-.038*(1-rise))
-  c.fov=lerp(fov(62,88,140),fov(156,Math.min(215,152+c.aspect*48),140+extra),rise)
+  c.fov=lerp(fov(62,88,140),fov(156,finalWidth(),140+extra),rise)
   c.updateProjectionMatrix()
   projection.update(reduce.matches?0:time,dt,1,discovered,false,.21+.79*rise)
   garden.update(t,1-smootherstep(t,2.42,4.02),1,smootherstep(t,0,.88),chosen)
-  grove.update(Math.max(0,t-.78))
+  if(!reduce.matches&&t>=contactTime&&t-dt<contactTime){
+   sound.tone(98,1.12,0,.24,.49,.045)
+   sound.tone(146.83,1.45,.09,.14,1.003,.18)
+  }
+  grove.update(t,chosen)
   sea.update(Math.max(0,t-.58))
   swim(whale,t,false)
   if(chosen===0)swim(calf,t-1.04,true)
@@ -430,8 +438,8 @@ function play({world,recipe,coord,rev}){
    if(lagoon.active){
     if(phase==='crossing'&&!reduce.matches){
      const f=smootherstep(time-opened,0,.89)
-     c.fov=lerp(fov(156,215,140),14,f)
-     c.lookAt(0,lerp(54,dialY,f),0)
+     c.fov=lerp(fov(156,finalWidth(),c.position.z),14,f)
+     c.lookAt(0,lerp(finalAim(),dialY,f),0)
      c.updateProjectionMatrix();world.draw(time)
      time+=dt
     }

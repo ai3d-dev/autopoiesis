@@ -58,7 +58,8 @@
       {
         "name": "OpenAI Codex",
         "model": "gpt-6.3-astra",
-        "role": "Adapted the Lantern Lagoon for offline play and built the journey into the tree, musical lantern puzzle, exploration and gift sharing."
+        "role": "Adapted the Lantern Lagoon for offline play and built the journey into the tree, musical lantern puzzle, exploration and gift sharing.",
+        "totalTokens": 20002657
       },
       {
         "name": "OpenAI Codex",
@@ -71,6 +72,17 @@
         "model": "gpt-6.3-astra",
         "role": "Composed the waterfront ambience, lantern notes and the sound of the lotus opening.",
         "totalTokens": 2369736
+      },
+      {
+        "name": "OpenAI Codex",
+        "model": "gpt-6.3-astra",
+        "role": "Brought the Lantern Lagoon tree into San Francisco, choreographed its landing and integrated the gift experiment."
+      },
+      {
+        "name": "OpenAI Codex",
+        "model": "gpt-6.3-astra",
+        "role": "Designed the gift handoff, story ideas and agent prompts.",
+        "totalTokens": 2347132
       }
     ],
     "year": 2026
