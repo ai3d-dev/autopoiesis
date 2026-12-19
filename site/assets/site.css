@@ -34,6 +34,7 @@ h1 em{font-weight:400;color:var(--sea)}
 .eyebrow b{width:7px;height:7px;background:var(--sea);border-radius:100%;box-shadow:0 0 6px #62e9f0,0 0 19px 4px #65fcd699}
 .intro p,.create p,.archive p{max-width:460px;font-size:clamp(16px,1.22vw,21px);text-wrap:pretty}
 .intro p{max-width:28em}
+.intro .play-note{margin-top:12px;font-size:14px;color:var(--dim)}
 .intro p,.intro h1{text-shadow:0 2px 14px #030e1bba}
 .actions{gap:13px;flex-wrap:wrap;margin-top:28px}
 .button{border-radius:99px;padding:0 26px;height:53px;gap:10px;font-weight:750;font-size:15px;justify-content:center;white-space:nowrap}
@@ -67,7 +68,9 @@ label{font-size:19px;font-weight:650}
 textarea{display:block;resize:vertical;width:100%;min-height:190px;field-sizing:content;margin:15px 0 23px;font:500 16px/1.65 Manrope,sans-serif;border:none;border-bottom:1px solid var(--line);background:transparent;color:var(--dim);padding:0 0 16px;scrollbar-width:thin}
 .copyrow{gap:12px;flex-wrap:wrap}.copyrow .button{height:46px;font-size:14px;padding-inline:20px}
 .prompt .hint{font-size:14px;line-height:1.5;margin-top:16px}
-#message{color:var(--paper)}
+#message:not(:empty){color:var(--sea);font-size:14px;margin-top:14px}
+.prompt textarea{max-height:clamp(240px,38svh,420px)}
+#prompt{scroll-margin-top:70px}
 .archive{grid-template-columns:1.05fr .95fr;border-top:1px solid var(--line)}
 .still img,.grid img{width:100%;display:block;border-radius:12px}
 .still img{aspect-ratio:1.3;object-fit:cover;object-position:50% 37%}

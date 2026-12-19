@@ -1,0 +1,2 @@
+# Preserve the pinned build byte for byte, including Three.js shader strings.
+create/vendor/waterfront.js binary linguist-generated=true

@@ -1,9 +1,14 @@
 # 3 · Play
 
-Build one short, complete encounter. Turn the inherited tide or gift into the first clue. If there are three notes, make their order discoverable even when muted. Invent an original action beyond the starter’s clock exercise.
+Make one short, complete encounter. Turn the inherited tide or gift into a rule the player can discover. If it has three notes, show their order even when muted. With no gift, use the clue you invented in Discover.
 
-Edit game.js. `begin` sets up the first clue and resets state. In `touch`, hit is null on a miss. Otherwise it contains id, material, point in metres and the SDK anchor. Use these or `visit.getPose()` instead of fixed screen pixels. `say(text)` gives feedback. The second argument true marks a win.
+Replace the clock exercise in [game.js](../game.js). Keep the same rule for live and offline play.
 
-Teach the rule through a near miss. Give success a visible consequence. Play a miss, a win and a reset using the actual controls. Save that small working game.
+- `begin({say, visit})` sets up the first clue and resets state.
+- `touch({hit, say, visit, offerGift})` receives `hit` as `null` on a miss. A hit has `id`, `material`, `point` in metres and an `anchor`. Use geometry or the camera pose to judge the move.
+- `say(text)` gives feedback. Use `say(text, true)` for a win.
+- Call `offerGift(name, prompt)` after the win. In the example, touching the left half of the clock gives you a compass. The right half gives you a bell. Both prompts work in a fresh conversation.
 
-Update NEXT.md. [Next · Surprise](surprise.md) · [Blocked](limited.md)
+Let a near miss teach the rule. Show what changes on success. Try a miss, a win and a reset with the actual controls. Save a working copy.
+
+Update `NEXT.md`. [Next · Surprise](surprise.md) · [Blocked](limited.md)

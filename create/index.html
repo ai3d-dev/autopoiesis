@@ -21,6 +21,10 @@ button[disabled]{opacity:.55}
 #cue{padding:10px 18px;border-radius:10px;background:#09202ded;border:1px solid #bce4e358;text-align:center;max-width:96%;margin:auto;overflow-wrap:anywhere}
 #cue.won{background:#ffe7ab;color:#14242e}
 #sample{font:12px/1.5 ui-monospace,monospace}
+#gift{pointer-events:auto;max-width:min(470px,76vw);margin:6px auto 0;font-size:14px}
+#gift summary{cursor:pointer;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:6px}
+#invitation{display:block;width:100%;box-sizing:border-box;font:inherit;color:#132338;background:#fff8e9;border:1px solid #b99957;border-radius:8px;padding:10px;resize:vertical;max-height:24vh}
+#copy{color:#fff8e9;background:#132338;padding:7px 18px;margin:8px auto 0}
 #credit{font-size:12px;text-align:center;width:100%;color:#dbe7ea}
 a{text-underline-offset:3px}
 @media(max-width:580px){header,footer{padding:18px 14px}header{padding-bottom:38px}footer{padding-top:44px}#cue{font-size:14px}#credit{font-size:11px}}
@@ -32,18 +36,48 @@ a{text-underline-offset:3px}
   <button disabled id="reset">Reset</button>
 </header>
 <footer>
-  <div id="cue" role="status"><div id="feedback">Connecting to World Never Ends…</div><div id="sample"></div></div>
+  <div id="cue">
+    <div role="status"><div id="feedback">Opening the 3D scene…</div><div id="sample"></div></div>
+    <details id="gift" hidden>
+      <summary id="token"></summary>
+      <textarea id="invitation" readonly rows="5" aria-label="Prompt for the next game"></textarea>
+      <button id="copy">Copy game prompt</button>
+      <div id="result" role="status"></div>
+    </details>
+  </div>
   <div id="credit"><a id="source" href="https://worldneverends.com/" target="_blank" rel="noopener">World Never Ends ↗</a><span id="by"></span> &nbsp; <a id="terms" target="_blank" rel="noopener"></a></div>
 </footer>
 </main>
 <script src="game.js"></script>
 <script type="module">
+const offline = false
 const el = id => document.getElementById(id)
 const stage = el('stage')
 let visit
 function say(text, won = false) {
   el('feedback').textContent = text
   el('cue').classList.toggle('won', won)
+  el('gift').hidden = true
+  el('gift').open = false
+  el('invitation').value = ''
+  el('result').textContent = ''
+}
+function offerGift(name, prompt) {
+  el('token').textContent = 'Take your gift · ' + name
+  el('invitation').value = prompt
+  el('gift').hidden = false
+}
+el('copy').onclick = async () => {
+  const field = el('invitation')
+  try {
+    if (document.featurePolicy?.allowsFeature('clipboard-write') === false) throw Error('Copy manually')
+    await navigator.clipboard.writeText(field.value)
+    el('result').textContent = 'Copied. Paste into a fresh AI chat.'
+  } catch {
+    field.focus()
+    field.select()
+    el('result').textContent = 'Prompt selected. Copy it into a fresh AI chat.'
+  }
 }
 function credit(by, rights) {
   el('by').textContent = '  ·  ' + by
@@ -57,7 +91,7 @@ function fallback(reason) {
   stage.replaceChildren()
   el('reset').hidden = true
   el('sample').textContent = ''
-  if (ferryView) {
+  if (ferryView && !offline) {
     stage.style.background = 'center / cover no-repeat url("Embarcadero.jpg")'
     el('mode').textContent = 'Baylight Create  /  Saved frame'
     el('name').textContent = 'San Francisco'
@@ -78,7 +112,7 @@ function onSurfaceTap(x, y) {
   }
   el('sample').textContent = hit ? 'Surface ' + hit.id + ' · ' + hit.material + ' · ' +
     hit.point.map(v => v.toFixed(1)).join(', ') + ' m' : 'No surface'
-  touch({hit, say, visit})
+  touch({hit, say, visit, offerGift})
 }
 async function openWorld() {
   const {mountWorld, worldUrl} = await import('https://dev.worldneverends.com/v1/sdk.js')
@@ -89,7 +123,7 @@ async function openWorld() {
   })
   const world = visit.world
   if (world.rev !== place.rev || world.coord !== place.coord) throw Error('Unexpected world revision.')
-  el('mode').textContent = 'Baylight Create  /  Live study'
+  el('mode').textContent = offline ? 'Baylight Create  /  Offline' : 'Baylight Create  /  Live study'
   el('name').textContent = world.title.split('•')[0].trim()
   const authors = world.recipe.citation?.authors?.join(', ')
   credit([authors, world.credit].filter(Boolean).join(' · '), world.rights)
@@ -105,11 +139,11 @@ async function openWorld() {
   addEventListener('pagehide', e => { if (!e.persisted) visit?.destroy() })
 }
 el('source').href = 'https://worldneverends.com/go/' + place.coord + '?rev=' + place.rev
-if (location.protocol === 'file:') {
+if (!offline && location.protocol === 'file:') {
   fallback('For live 3D, serve this folder locally with internet access. See steps/enter.md.')
 } else {
   try { await openWorld() }
-  catch (error) { fallback('Live 3D could not start. ' + error.message) }
+  catch (error) { fallback('3D could not start. ' + error.message) }
 }
 </script>
 </html>

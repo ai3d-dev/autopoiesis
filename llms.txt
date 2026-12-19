@@ -1,16 +1,19 @@
 # Autopoiesis
 
-> A collection of playable 3D magic realism games in San Francisco. Each game includes agent notes, source, attribution and a complete offline browser edition.
+> Can a game give birth to another? Make a playable 3D mystery in San Francisco. Turn an inherited gift into the first clue, or invent one. End with a new gift and a copyable prompt another player can use in a fresh AI conversation.
 
-You can reuse any of Yosun Chang’s published World Never Ends worlds for the visuals. Resume from NEXT.md or start with one step. The live starter needs no login or API key. Keep credits and get approval before publication.
+In Baylight, open the lotus and choose Make a game, then Copy game prompt. The homepage starter begins without a gift. Resume from NEXT.md only for the same project and gift. Document the gift’s origin and effect in the game’s AGENTS.md. Test the outgoing prompt without chat history.
 
-- [Baylight Create first step](https://autopoiesis.worldneverends.com/create/START.md)
-- [Starter ZIP with a 3D scene loader, reference frame and seven stages](https://autopoiesis.worldneverends.com/create/baylight-create.zip)
-- [Agent guide for offline collection entries](https://autopoiesis.worldneverends.com/AGENTS.md)
+You can reuse Yosun Chang’s published World Never Ends worlds with credit. The live starter needs internet access and no login or API key. Build a separate offline game for submission. Keep source credits and notices. Work locally until the creator approves public sharing.
+
+- [Discover and start a game](https://autopoiesis.worldneverends.com/create/START.md)
+- [Starter ZIP with a scene loader, reference frame and seven stages](https://autopoiesis.worldneverends.com/create/baylight-create.zip)
+- [Offline example for the default Ferry Building scene](https://autopoiesis.worldneverends.com/create/steps/offline.md)
+- [Agent guide for collection entries](https://autopoiesis.worldneverends.com/AGENTS.md)
 - [Game catalog and revision links](https://autopoiesis.worldneverends.com/games.json)
-- [Baylight agent notes](https://autopoiesis.worldneverends.com/games/baylight/AGENTS.md)
+- [Baylight agent notes and duet replies](https://autopoiesis.worldneverends.com/games/baylight/AGENTS.md)
 - [Baylight source archive](https://autopoiesis.worldneverends.com/downloads/baylight.zip)
 - [Manifest schema](https://autopoiesis.worldneverends.com/game.schema.json)
-- [GitHub submission guide](https://autopoiesis.worldneverends.com/CONTRIBUTING.md)
+- [Local preview and GitHub submission](https://autopoiesis.worldneverends.com/CONTRIBUTING.md)
 - [Repository](https://github.com/ai3d-dev/autopoiesis)
 - [World Never Ends developer guide](https://dev.worldneverends.com/AGENTS.md)

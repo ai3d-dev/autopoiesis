@@ -40,7 +40,7 @@ export default {
    headers.set('Content-Disposition','attachment; filename="'+path.split('/').at(-1)+'"')
    headers.set('Content-Type',path.endsWith('.html')?'application/octet-stream':'application/zip')
   }else if(starterPaths.has(path)){
-   headers.set('Content-Type',path.endsWith('.jpg')?'image/jpeg':'text/plain; charset=utf-8')
+   headers.set('Content-Type',path.endsWith('.jpg')?'image/jpeg':path.endsWith('.gz')?'application/octet-stream':'text/plain; charset=utf-8')
   }else if(target.endsWith('.html'))headers.set('Content-Type','text/html; charset=utf-8')
   if(target.endsWith('.md'))headers.set('Content-Type','text/plain; charset=utf-8')
   if(target.endsWith('.json'))headers.set('Content-Type','application/json; charset=utf-8')

@@ -1,9 +1,14 @@
 # 7 · Summit
 
-The starter streams a world. Keep it as an online prototype. For an Autopoiesis entry, follow the [collection guide](https://autopoiesis.worldneverends.com/AGENTS.md) and [submission guide](https://autopoiesis.worldneverends.com/CONTRIBUTING.md). Preserve the actual world with cleared local assets and runtime in a separate offline build.
+## Prove the handoff
 
-Create games/your-slug/ with standalone index.html, game.json, cover.jpg, readable source, notices and AGENTS.md. Explain the rule and tests. Leave a fresh invitation and a gift another player can pass on. Credit the pinned world, changes, earlier contributors, licenses and verified AI variants.
+Play a miss, a win and a reset. Verify that the inherited gift changes the puzzle. Copy the ending prompt into a fresh conversation without NEXT.md or earlier messages. Can the new agent name the exact gift, use it in a different playable rule and describe a new gift? Record the result. A design checks comprehension. A playable successor with its own tested ending demonstrates another generation.
 
-Test without networking and in the site sandbox. Run Node 24 repository validation and tests. Without Git or an offline build, share the working files and list pending checks in NEXT.md. Label the result accurately.
+## Prepare an offline entry
 
-Show files, controls, evidence, public name, rights, lineage and destination. Wait for approval before any public push, pull request or publication.
+1. For the pinned San Francisco waterfront, follow the [offline example](offline.md). Run `node build.mjs` in the starter and open `dist/index.html` with networking disabled. Keep the live prototype separate.
+2. Follow the [collection guide](https://autopoiesis.worldneverends.com/AGENTS.md) and [submission guide](https://autopoiesis.worldneverends.com/CONTRIBUTING.md). In a private local branch run `node tools/new.mjs your-slug` once. Fill in the generated files. Include the standalone HTML, a real landscape cover, source, notices and rebuild instructions.
+3. Record the gift’s origin, its role and the outgoing prompt in AGENTS.md. Credit the pinned world, earlier contributors, licenses and verified AI variants. Run Node 24 validation and tests, commit locally and preview the sandboxed game. Retest the copy fallback.
+4. Show the files, test evidence, public name, rights, lineage and destination. Wait for approval before a public fork, push, pull request or publication.
+
+If tools are missing, give the creator the last working files and list unfinished checks in NEXT.md. Keep all work private.
