@@ -23,6 +23,29 @@ test('Autopoiesis introduces the experiment and connects play, gifts and creatio
  assert.match(html,/og:description.*AI agent.*gift/)
 })
 
+test('the hero links to an inline, captioned demo and the projection canvas',()=>{
+ const html=home([game])
+ assert.match(html.match(/<section class="stage"[\s\S]*?<\/section>/)[0],/href="#demo">.*Watch demo/)
+ const demo=html.match(/<section [^>]*id="demo"[\s\S]*?<\/section>/)[0]
+ assert.match(demo,/<h2 id="demo-title">Pass the Brush<\/h2>/)
+ const video=demo.match(/<video [^>]+>/)[0]
+ assert.match(video,/controls playsinline preload="none"/)
+ assert.doesNotMatch(video,/autoplay/)
+ assert.match(video,/aria-labelledby="demo-title"/)
+ assert.match(video,/poster="\/assets\/pass-the-brush\.jpg"/)
+ assert.match(video,/src="\/assets\/pass-the-brush\.mp4"/)
+ assert.match(demo,/<track kind="captions"[^>]+srclang="en" src="\/assets\/pass-the-brush\.vtt"/)
+ const link=demo.match(/href="(\/frames\/baylight\.html#[^"]+)">.*Draw the other eye/)[1]
+ const {hash}=new URL(link.replaceAll('&amp;','&'),'https://example.test')
+ const turn=new URLSearchParams(hash.slice(1))
+ assert.equal(turn.get('prompt'),'projection')
+ const art=Buffer.from(turn.get('turn'),'base64url').toString('utf8')
+ assert.match(art,/^cue .*Draw the other one/m)
+ assert.equal(art.match(/^partner /gm).length,1)
+ assert.doesNotMatch(art,/^player /m)
+ assert.ok(demo.includes('https://worldneverends.com/go/1,3?rev='+game.world.rev))
+})
+
 test('Create offers the same resumable prompt in the browser and repository, with a ZIP fallback',()=>{
  const html=home([game])
  const prompt=html.match(/<textarea id="prompt"[^>]*>([^<]+)<\/textarea>/)[1]

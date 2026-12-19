@@ -1,8 +1,9 @@
 // The collection has no accounts, databases, deployment secrets or runtime
 // calls to GitHub. Only reviewed, explicitly packaged files are reachable.
 import {starterArchive,starterFiles} from './create.mjs'
+import {demoFiles,movie} from './demo.mjs'
 const basePolicy="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; "
-const sitePolicy=basePolicy+"script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; frame-src 'self'; frame-ancestors 'none'"
+const sitePolicy=basePolicy+"script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; frame-src 'self'; frame-ancestors 'none'"
 const gamePolicy=basePolicy+"script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; "
 const framePolicy=gamePolicy+"frame-ancestors 'self'; sandbox allow-scripts"
 // Only reviewed games can appear in a chat host. Keep the ordinary player
@@ -20,6 +21,45 @@ const files=new Set(['/AGENTS.md','/CONTRIBUTING.md','/games.json','/game.schema
 function plain(code,text){
  return new Response(text,{status:code,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':basePolicy}})
 }
+// Stop reading as soon as the requested bytes arrive. In particular, a
+// browser's initial two-byte probe must not buffer the entire movie.
+async function readBytes(body,start,end){
+ const reader=body.getReader()
+ const bytes=new Uint8Array(end-start+1)
+ let offset=0
+ try{
+  while(offset<=end){
+   const {done,value}=await reader.read()
+   if(done)throw Error('Incomplete video asset')
+   if(offset+value.byteLength>start){
+    bytes.set(value.subarray(Math.max(start-offset,0),end-offset+1),Math.max(offset-start,0))
+   }
+   offset+=value.byteLength
+  }
+ }finally{await reader.cancel()}
+ return bytes
+}
+// Some static asset bindings ignore Range. Handle the single byte ranges
+// used by video players, keeping the normal bytes=0- request streaming.
+async function sliceMovie(asset,range){
+ const headers=new Headers(asset.headers)
+ const blob=headers.has('Content-Length')?null:await asset.blob()
+ const size=blob?.size??Number(headers.get('Content-Length'))
+ const start=range[1]?Number(range[1]):Math.max(0,size-Number(range[2]))
+ const end=range[1]&&range[2]?Math.min(size-1,Number(range[2])):size-1
+ if(start>end){
+  if(!blob)await asset.body.cancel()
+  headers.set('Content-Range','bytes */'+size)
+  headers.set('Content-Length','0')
+  return new Response(null,{status:416,headers})
+ }
+ let body=asset.body
+ if(blob)body=blob.slice(start,end+1)
+ else if(start!==0||end!==size-1)body=await readBytes(asset.body,start,end)
+ headers.set('Content-Range',`bytes ${start}-${end}/${size}`)
+ headers.set('Content-Length',String(end-start+1))
+ return new Response(body,{status:206,headers})
+}
 export default {
  async fetch(request,env){
   if(!['GET','HEAD'].includes(request.method))return plain(405,'Read-only archive.')
@@ -32,10 +72,17 @@ export default {
   else if(embed)target=embed
   else if(game)target='/players/'+game[1]+'.html'
   else if(download?.[2]==='html')target='/frames/'+download[1]+'.html'
-  else if(files.has(path)||infoPath.test(path)||frame||download||starterPaths.has(path)||path===starterArchive)target=path
+  else if(files.has(path)||demoFiles.has(path)||infoPath.test(path)||frame||download||starterPaths.has(path)||path===starterArchive)target=path
   else return plain(404,'No such game or file.')
-  const asset=await env.ASSETS.fetch(new Request(new URL(target,url),{method:request.method}))
-  if(!asset.ok)return plain(404,'No such game or file.')
+  const upstream=new Request(new URL(target,url),{method:request.method})
+  const validator=request.headers.get('If-Range')
+  const range=path===movie&&request.method==='GET'&&
+   request.headers.get('Range')?.match(/^bytes=(?!-$)(\d*)-(\d*)$/i)
+  if(range&&!validator)upstream.headers.set('Range',range[0])
+  let asset=await env.ASSETS.fetch(upstream)
+  if(!asset.ok&&!(range&&asset.status===416))return plain(404,'No such game or file.')
+  if(range&&asset.status===200&&(!validator||validator===asset.headers.get('Last-Modified')||
+   (validator.startsWith('"')&&validator===asset.headers.get('ETag'))))asset=await sliceMovie(asset,range)
   const headers=new Headers(asset.headers)
   const privileged=frame?.[1]==='baylight'
   const policy=frame?framePolicy+(privileged?' allow-popups allow-popups-to-escape-sandbox allow-downloads':''):sitePolicy
@@ -44,7 +91,10 @@ export default {
   headers.set('X-Content-Type-Options','nosniff')
   headers.set('Permissions-Policy','camera=(), microphone=(), geolocation=(), payment=(), usb=()')
   headers.set('Cache-Control','public, no-transform, max-age=0, must-revalidate')
-  if(download||path===starterArchive){
+  if(demoFiles.has(path)){
+   headers.set('Content-Type',demoFiles.get(path))
+   if(path===movie)headers.set('Accept-Ranges','bytes')
+  }else if(download||path===starterArchive){
    headers.set('Content-Disposition','attachment; filename="'+path.split('/').at(-1)+'"')
    headers.set('Content-Type',path.endsWith('.html')?'application/octet-stream':'application/zip')
   }else if(starterPaths.has(path)){

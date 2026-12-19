@@ -1,4 +1,5 @@
 import {starterArchive} from './create.mjs'
+import {movie,poster,captions,demoTurn} from './demo.mjs'
 
 const escapeHTML=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 const repo='https://github.com/ai3d-dev/autopoiesis'
@@ -56,7 +57,7 @@ export function home(catalog){
    <h1>Can a game <br>give birth to <br><em>another?</em></h1>
    <p>Line up two otters’ paws in a photo to wake San Francisco Bay. Your gift is a creature that sings three notes. Can you and your AI turn its song into the first clue of a new 3D game?</p>
    <div class="actions"><a class="button primary" href="/${first.slug}/">${play} Play ${title}</a><a class="button outline" href="#create">${star} Make the next game</a></div>
-   <p class="play-note">All you need to play is a browser.</p>
+   <p class="play-note"><a class="watch" href="#demo">${icon('<circle cx="12" cy="12" r="10"/><path d="M10 8v8l6-4Z" fill="currentColor" stroke="none"/>')} Watch demo · 1 min</a> All you need to play is a browser.</p>
   </div>
   <div class="seed">
    <div class="eyebrow">Generation 0 · The first seed</div>
@@ -64,6 +65,19 @@ export function home(catalog){
   </div>
  </div>
  <ol class="cycle" aria-label="How each game leads to the next">${cycle.map(([word,mark])=>`<li>${mark}${word}</li>`).join('')}</ol>
+</section>
+<section class="demo" id="demo" aria-labelledby="demo-title" tabindex="-1">
+ <video controls playsinline preload="none" width="1280" height="720" aria-labelledby="demo-title" poster="${poster}" src="${movie}">
+  <track kind="captions" label="English" srclang="en" src="${captions}">
+  <a href="${movie}">Watch Pass the Brush (MP4)</a>
+ </video>
+ <div>
+  <div class="eyebrow">${title} · 1 min demo</div>
+  <h2 id="demo-title">Pass the Brush</h2>
+  <p>Watch a player and their AI turn the Ferry Building clock into a cat’s eye. Try your own stroke, then choose <strong>Pass the brush</strong> and paste the invitation into your AI chat.</p>
+  <a class="button primary" href="${escapeHTML(demoTurn)}">${star} Draw the other eye</a>
+  <p class="credit">${title} by Yosun Chang with OpenAI Codex. Adapted from <a href="https://worldneverends.com/go/1,3?rev=${first.world.rev}">San Francisco</a> by the same creators (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). <a href="/games/${first.slug}/game.json">Full credits</a></p>
+ </div>
 </section>
 ${others.length?`<section class="library"><span class="eyebrow">More games</span><div class="grid">${others.map(g=>`<article><a href="/${g.slug}/"><img src="/games/${g.slug}/cover.jpg" loading="lazy" alt=""><h3>${escapeHTML(g.title)}</h3></a><p>${escapeHTML(g.description)}</p>${links(g)}</article>`).join('')}</div></section>`:''}
 <section id="create" class="create">
