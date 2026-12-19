@@ -4,7 +4,8 @@ import {makeLagoon} from './lagoon.js'
 import {composeVisit} from './vendor/player.mjs'
 import {makeBoughs,dialY,tides} from './boughs.js'
 import {makeShoal} from './shoal.js'
-import {makeOtter} from './otter.js'
+import {makeWaterfront} from './waterfront.js'
+import {makeKeepers} from './otter.js'
 import {makeSound} from './sound.js'
 import {lighthouse} from './light.js'
 import {makeTree,contactTime} from './tree.js'
@@ -33,7 +34,7 @@ function play({world,lagoonData,recipe,coord,rev}){
  const view=$('view'),info=$('info'),sound=makeSound($('sound'))
  const {clamp,lerp,smootherstep}=T.MathUtils
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
- const tide={value:0}
+ const pearlLight={value:1},worldNear=c.near
  const projection=lighthouse(world,{recipe,coord,rev})
  const grove=makeTree(lagoonData),sea=makeEstuary(),whale=makeWhale()
  const garden=makeBoughs(),calf=makeWhale(),school=makeShoal(),bloom=makeEstuary(true)
@@ -43,55 +44,21 @@ function play({world,lagoonData,recipe,coord,rev}){
  let chosen=-1
  const showPrompt=makeRemix($('progress'),$('prompt'),$('copy'))
  const framing=()=>phase==='frame'||phase==='aligned'
- const guardians=new T.Group()
- const pearlParts=[]
- const eyeY=23, pitch=Math.atan2(dialY-eyeY,120)
- const line=new T.Vector3(0,Math.sin(pitch),-Math.cos(pitch))
- const eye=new T.Vector3(0,eyeY,120)
- const midpoint=eye.clone().addScaledVector(line,2/(1/5+1/11))
- for(const side of [1,-1]){
-  const {root,gem}=makeOtter()
-  const d=side===1?5:11
-  root.position.copy(eye).addScaledVector(line,d)
-  root.rotation.x=pitch
-  root.scale.set(side*d/5,d/5,d/5)
-  // The bronzes are mounted on separate brass telescoping camera arms.
-  for(const [radius,height,y,color] of [[.42,.14,-1.46,0x14353b],[.31,.07,-1.54,0xac8453],[.23,4,-3.55,0x142938],[.25,.036,-1.62,0x9eae87]]){
-   const stand=new T.Mesh(new T.CylinderGeometry(radius,radius*1.03,height,32),new T.MeshStandardMaterial({color,metalness:.5,roughness:.42}))
-   stand.position.set(-.97,y,0)
-   root.add(stand)
-  }
-  root.traverse(o=>{
-   const m=o.material
-   if(!m?.isMeshStandardMaterial||o===gem)return
-   m.onBeforeCompile=shader=>{
-    shader.uniforms.tide=tide
-    shader.vertexShader='varying vec3 bronze;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n bronze=position;')
-    shader.fragmentShader='uniform float tide; varying vec3 bronze;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
-      #include <color_fragment>
-      vec3 p=bronze;
-      float k=.5+.5*sin(p.x*5.5+p.y*9.5+sin(p.x*11.+tide)+cos(p.y*11.-tide*.6)+tide*1.5);
-      float patina=sin(p.x*22.+sin(p.y*35.)+p.z*13.)*cos(p.z*41.+sin(p.y*42.)*2.);
-      diffuseColor.rgb*=.94+.06*patina;
-      totalEmissiveRadiance+=vec3(.008,.11,.125)*pow(k,7.)*max(0.,.65-p.y);
-    `)
-   }
-  })
-  guardians.add(root)
-  pearlParts.push(gem)
+ const {guardians,pearlParts,eye,midpoint}=makeKeepers(pearlLight)
+ const waterfront=makeWaterfront(world)
+ guardians.add(waterfront)
+ function showKeepers(visible){
+  guardians.visible=visible
+  c.near=visible ? .65 : worldNear
+  waterfront.clearSightline(visible)
+  size()
  }
  s.add(guardians)
- const key=new T.PointLight(0xc2deff,21,14)
- key.position.set(-2,26,118)
- const edge=new T.PointLight(0x4bdad9,45,18)
- edge.position.set(2,26,106)
- const pearl=new T.PointLight(0x5affea,1,6)
- pearl.position.copy(eye).addScaledVector(line,4.8)
- guardians.add(key,edge,pearl)
  const lastView=new T.Vector2()
  let compare=false
  const shift=new T.Vector2(),target=new T.Vector2()
  const held=new Set()
+ let fineEdges=true,slowFrames=0
  let phase='',round=0,pointer,px,py,last=0,wait=0,time=0,opened=0,miss=0,still=0
  const fade=(k=1)=>{
   if(!reduce.matches)$('flash').animate([{opacity:.88*k},{opacity:0}],{duration:530,easing:'ease-out'})
@@ -117,7 +84,7 @@ function play({world,lagoonData,recipe,coord,rev}){
  function quickDuet(){
   info.close()
   clearInput()
-  guardians.visible=false
+  showKeepers(false)
   if(phase!=='won'){
    chosen=-1
    world.lighting.apply({preset:'night',key:29,fill:61,horizon:'#344a6b',zenith:'#040e24',clouds:37,stars:56,bloom:109})
@@ -138,10 +105,10 @@ function play({world,lagoonData,recipe,coord,rev}){
   target.set(round?.72+Math.random()*.68:1.22,round?(round%2?1:-1)*(.49+Math.random()*.52):-.81)
   shift.copy(target);lastView.set(0,0)
   round++
-  guardians.visible=true
+  showKeepers(true)
   for(const item of living)item.root.visible=false
   garden.root.visible=false
-  world.lighting.apply({preset:'world',key:24,ev:.05,stars:62,bloom:87,horizon:'#596e8a',zenith:'#081e3b'})
+  world.lighting.apply({preset:'night',tint:'#ffd7af',key:33,fill:81,bloom:96,azimuth:333,elevation:20,clouds:32,stars:17,horizon:'#385477',zenith:'#04152c'})
   phaseTo('seek','Join the two halves of the pearl',seekText)
   // A sandboxed frame may take focus only after the player interacts.
   if(round>1||window===window.top)view.focus({preventScroll:true})
@@ -181,7 +148,7 @@ function play({world,lagoonData,recipe,coord,rev}){
   if(phase!=='locked')return
   sound.click();sound.chord([392,493.88,739.99],.11,1.5)
   fade()
-  guardians.visible=false
+  showKeepers(false)
   pointer=null;held.clear()
   world.lighting.apply({preset:'night',key:29,fill:61,horizon:'#344a6b',zenith:'#040e24',clouds:37,stars:56,bloom:109})
   const missing=['the left wing','the clock','the right wing'].filter((_,i)=>!memories.has(i))
@@ -211,11 +178,13 @@ function play({world,lagoonData,recipe,coord,rev}){
  }
  function size(){
   const w=innerWidth,h=innerHeight
-  const pixel=Math.min(devicePixelRatio,1.6,Math.sqrt(1550000/(w*h)))
+  // Finer edges on the bronze whiskers and the inlaid plinths.
+  const pixel=guardians.visible&&fineEdges?
+   Math.min(Math.max(1.32,devicePixelRatio),2,Math.sqrt(2280000/(w*h))):
+   Math.min(devicePixelRatio,1.6,Math.sqrt(1550000/(w*h)))
   r.setDrawingBufferSize(w,h,pixel)
   c.aspect=w/h
  }
- size()
  addEventListener('resize',size)
  function fov(h,w,d){return Math.atan(Math.max(h,w/c.aspect)/(2*d))*360/Math.PI}
  function move(dx,dy){
@@ -316,20 +285,24 @@ function play({world,lagoonData,recipe,coord,rev}){
  $('shutter').onclick=capture
  $('restart').onclick=$('replay').onclick=reset
  function composeCamera(dt){
+  // Return to the regular pixel budget after sustained slow frames.
+  if(fineEdges){
+   slowFrames=Math.max(0,slowFrames+(dt>.031?1:-1))
+   if(slowFrames>=24){fineEdges=false;size()}
+  }
   shift.lerp(target,1-Math.exp(-dt*19))
-  c.fov=fov(5.1,5.32,5)
+  c.fov=fov(4.42,5.84,5)
   c.position.copy(eye)
-  c.position.x+=shift.x;c.position.y+=shift.y
+  c.position.x+=shift.x*.52;c.position.y+=shift.y*.61
   c.lookAt(midpoint)
-  c.rotateX(-.078)
+  c.rotateX(-.14)
   c.updateProjectionMatrix();c.updateMatrixWorld()
   const [a,b]=pearlParts.map(p=>p.getWorldPosition(new T.Vector3()).project(c))
   const gap=Math.hypot((a.x-b.x)*c.aspect,a.y-b.y)*Math.tan(c.fov*Math.PI/360)
-  const near=1-smootherstep(gap,.01,.17)
-  pearl.intensity=.32+near*1.14+.17*Math.sin(time*4.3)
-  pearlParts.forEach(m=>m.material.emissiveIntensity=.82+1.3*near+.28*Math.sin(time*4.3))
+  const near=1-smootherstep(gap,.008,.101)
+  pearlLight.value=1.04+.73*near+(reduce.matches?0:.076*Math.sin(time*3.2))
   if(phase==='locked')return
-  if(gap<.023&&target.length()<.37){
+  if(gap<.013&&target.length()<.37){
    target.set(0,0)
    held.clear();sound.click();sound.chord([493.88,739.99],.08,1.65)
    phaseTo('locked','The pearl is whole','Press the shutter or hit Space')
@@ -469,7 +442,6 @@ function play({world,lagoonData,recipe,coord,rev}){
     }
     lagoon.tick(dt);requestAnimationFrame(tick);return
    }
-   tide.value=reduce.matches?0:time
    time+=dt
    const dx=input('ArrowRight','KeyD')-input('ArrowLeft','KeyA')
    const dy=input('ArrowDown','KeyS')-input('ArrowUp','KeyW')

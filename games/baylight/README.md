@@ -51,7 +51,9 @@ The build verifies both scenes and their browser runtimes, then replaces `index.
 | File | What to change |
 | --- | --- |
 | [main.js](main.js) | Camera, perspective lock, inputs, clues, story beats and reveal |
-| [otter.js](otter.js) | Sculpted guardians and the pearl at each model’s local origin |
+| [otter.js](otter.js), [chisel.js](chisel.js) | Two bronze keepers with different poses, sculpted along cross sections from rump to muzzle |
+| [bronze.js](bronze.js), [plinth.js](plinth.js) | Chased bronze, opalescent pearl halves, breaking waves and stone piers with gold kelp |
+| [waterfront.js](waterfront.js) | Opening photograph’s clock lights, illuminated windows, and wet pavement |
 | [light.js](light.js) | Projector, receiver masks, growing roots, light pulses and aiming |
 | [tree.js](tree.js), [whale.js](whale.js), [estuary.js](estuary.js) | The rigid landing of the lagoon tree, swimming whale, jellyfish, hanging flowers and drifting plankton |
 | [lagoon.js](lagoon.js), [lanterns.js](lanterns.js) | Lagoon journey, suspended lanterns, melody and gift codes |

@@ -104,6 +104,21 @@
         "model": "gpt-6.3-astra",
         "role": "Wove luminous threads between the three lanterns in response to the player’s notes.",
         "totalTokens": 1003674
+      },
+      {
+        "name": "OpenAI Codex",
+        "model": "gpt-6.3-astra",
+        "role": "Directed the bronze sea otter concept for Baylight.",
+        "totalTokens": 227936
+      },
+      {
+        "name": "OpenAI ImageGen",
+        "role": "Rendered the concept study for the bronze keepers from a Baylight frame."
+      },
+      {
+        "name": "OpenAI Codex",
+        "model": "gpt-6.3-astra",
+        "role": "Sculpted the two bronze keepers, breaking waves and kelp piers. Reframed the pearl puzzle and lit the waterfront."
       }
     ],
     "year": 2026
