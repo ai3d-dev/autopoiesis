@@ -4,6 +4,42 @@ import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {PerspectiveCamera} from 'three'
 import {makeBoughs,dialY} from './boughs.js'
+import {answer,offspring,parseReply,scoreText,tree} from './duet.js'
+
+const verse=[
+ 'MOON-01-122',
+ '+== | Follow the moon | A calf surfaces.',
+ '=+- | Chase the lights | The towers wake.',
+ '-== | Dive deep | A jelly sleeps.'
+].join('\n')
+const sample={tide:0,pattern:0,notes:[0,1,1]}
+const decode=text=>text==='MOON-01-122'?sample:null
+const parsed=parseReply(verse,decode)
+assert.equal(scoreText('MOON-01-122',parsed.paths),verse)
+assert.equal(parseReply('MOON-01-122',decode).paths,tree)
+assert.equal(parseReply('MOON-01-122 ?3',decode).guess,2)
+assert.equal(parseReply('MOON-01-122?1',decode).guess,0)
+assert.equal(parsed.guess,null)
+assert.equal(parseReply('https://example.test/#gift=MOON-01-122',decode).gift,sample)
+for(const bad of [verse+'\nmore',verse.replace('+==','++x'),verse.replace('Dive','x'.repeat(30)),verse+'x'.repeat(1024),'MOON-01-122?4','x']){
+ assert.equal(parseReply(bad,decode),null)
+}
+for(let song=0;song<27;song++){
+ const input=[Math.floor(song/9),Math.floor(song/3)%3,song%3]
+ for(let pattern=0;pattern<27;pattern++){
+  const rule=pattern.toString(3).padStart(3,'0').split('').map(n=>'=+-'[n]).join('')
+  const result=answer(input,rule)
+  assert.deepEqual(answer(result,rule.replace(/[+-]/g,op=>op==='+'?'-':'+')),input)
+  for(let end=0;end<3;end++){
+   const next=offspring({...sample,notes:input},result,end)
+   assert.deepEqual(next.notes,[result[0],result[1],end])
+   assert.equal(next.tide,end)
+   assert.ok(next.pattern>=0&&next.pattern<12)
+  }
+ }
+}
+console.log('Duet passed • every three-note song, shift pattern and ending')
+
 
 // The two pairs of buds must close on the same ray at every aspect ratio.
 // Moving the bases on a replay must not move that solution.
@@ -154,7 +190,7 @@ try{
   assert.equal(await page.locator('#progress').inputValue(),'Discover')
   assert.ok((await page.locator('#prompt').inputValue()).includes(seed))
   await page.locator('#prompt').evaluate(e=>{e.select();e.scrollTop=e.scrollHeight})
-  await page.locator('summary').click()
+  await page.locator('#curiosity summary').click()
   assert.match(await page.locator('#artifactPrompt').inputValue(),/WorldNeverEnds MCP/)
   await page.locator('#close').click()
   const click=id=>touch?page.locator('#'+id).tap():page.locator('#'+id).click()
@@ -175,6 +211,8 @@ try{
   assert.ok(await page.locator('#lagoon').isVisible())
   await page.setViewportSize({width:height,height:width})
   await page.setViewportSize({width,height})
+  // Pick from the resized frame after the camera has rendered it.
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
   for(const digit of song){
    if(first===1)await page.keyboard.press(digit)
    else{
@@ -203,6 +241,7 @@ try{
   await click('newGame')
   await page.locator('#giftIdentity').waitFor()
   assert.deepEqual(await page.locator('#prompt').evaluate(e=>[e.scrollTop,e.selectionStart,e.selectionEnd]),[0,0,0])
+  assert.equal(await page.locator('#growDesign').textContent(),'Invite your agent')
   const original=['MOON-01-123','MOON-12-221','IRIS-09-312'][first]
   assert.ok((await page.locator('#giftNotes').textContent()).includes(original))
   assert.match(await page.locator('#giftIdea').textContent(),first===2?/jellyfish/:/calf/)
@@ -235,6 +274,11 @@ try{
    assert.ok(prompt.includes(collection+'create/steps/'+name.toLowerCase()+'.md'))
    assert.ok(prompt.includes(code))
    assert.match(prompt,/3 · 2 · 3/)
+   assert.match(prompt,/offer me two playable rules.*I want to try/)
+   assert.match(prompt,/final move produce a reply I can play in Baylight/)
+   assert.match(prompt,/first two notes in the reply.*last note.*two moves.*play both returned gifts/)
+   assert.match(prompt,/Load the real world.*game[.]js.*landmark.*supplied frame/)
+   assert.match(prompt,/NEXT[.]md if it matches this project and gift.*Save the incoming and reply codes/)
    assert.match(prompt,/NEXT[.]md.*approval/)
    assert.doesNotMatch(prompt,/save_draft/)
   }
@@ -249,6 +293,63 @@ try{
   assert.match(await page.locator('#goal').textContent(),/inlet/)
   await drag(.24,-.2)
   await click('home')
+  await click('playOn')
+  const prompt=page.locator('#duetPrompt')
+  assert.ok((await prompt.inputValue()).includes(code))
+  await page.locator('#reply').fill('MOON-99-111')
+  await click('playReply')
+  assert.ok(await page.locator('#replyError').innerText())
+  await page.locator('#duetMode').selectOption({index:2})
+  assert.match(await prompt.inputValue(),/Swap roles/)
+  await page.locator('#reply').fill(verse.replace('122','122?'+(touch?'3':'1')))
+  await click('playReply')
+  await phase('answer')
+  const hit=async digit=>{
+   if(!touch)return page.keyboard.press(digit)
+   const n=Number(digit)-1,k=Math.min(height,width/1.1)
+   await page.touchscreen.tap(width*.5+k*.38*(n-1),height*.5+k*[.03,.125,.015][n])
+  }
+  await hit('2')
+  assert.match(await page.locator('#guide').innerText(),/Try lantern 1/)
+  for(const digit of '131')await hit(digit)
+  await phase('compose')
+  await hit('1')
+  await phase('reward')
+  assert.ok(await page.locator('#view').isVisible())
+  assert.equal(await page.locator('#goal').innerText(),'A calf surfaces.')
+  await click('branches button:nth-child(3)')
+  assert.equal(await page.locator('#goal').innerText(),'A jelly sleeps.')
+  await click('keepSong')
+  await phase('gift')
+  assert.match(await page.locator('#roundTag').innerText(),/IRIS-04-133/)
+  assert.match(await page.locator('#guide').innerText(),touch?/guessed it/:/surprised/)
+  await click('conduct')
+  await page.locator('#duetMode').selectOption({index:1})
+  await page.locator('#callback').fill('the tiny tugboat')
+  assert.match(await prompt.inputValue(),/I tried whales first.*Last prediction.*the tiny tugboat.*\nKeep what made/)
+  await click('close')
+  await click('playOn')
+  await phase('answer')
+  assert.equal(await page.locator('#rule').textContent(),'-==')
+  for(const digit of '333')await hit(digit)
+  await phase('compose')
+  await hit('1')
+  await phase('reward')
+  await page.keyboard.press('Enter')
+  await phase('gift')
+  await click('conduct')
+  assert.match(await prompt.inputValue(),/MOON-11-331.*jellyfish → whales/)
+  assert.doesNotMatch(await prompt.inputValue(),/tiny tugboat/)
+  assert.equal(await page.locator('#songText').inputValue(),verse.replace('MOON-01-122','MOON-11-331'))
+  await page.locator('#reply').fill('SUN-02-232')
+  await click('playReply')
+  await phase('answer')
+  assert.equal(await page.locator('#rule').textContent(),tree[1].rule)
+  await click('back')
+  await phase('gift')
+  await click('newGame')
+  assert.match(await page.locator('#prompt').inputValue(),/MOON-11-331/)
+  await click('close')
   await click('back')
   await phase('won')
   await click('create')
@@ -272,6 +373,18 @@ try{
   await page.close()
   console.log('Baylight',tide,'passed offline •',width,height,touch?'touch':'mouse and keyboard')
  }
+
+ // Returning players can skip the two photographs with a direct duet link.
+ const quick=await browser.newPage({offline:true,reducedMotion:'reduce'})
+ await quick.goto(gameURL.href+'#duet=SUN-02-232')
+ await quick.locator('#duet').waitFor()
+ assert.match(await quick.locator('#duetPrompt').inputValue(),/SUN-02-232, an amber goldfish/)
+ await quick.locator('#treeReply').click()
+ await quick.locator('body[data-phase=answer]').waitFor()
+ await quick.locator('#back').click()
+ await quick.locator('#back').click()
+ await quick.locator('body[data-phase=seek]').waitFor()
+ await quick.close()
 
  // The collection also displays games in a frame without same-origin access.
  // Deny clipboard writes and check that the player can select the text manually.

@@ -15,13 +15,22 @@ Open [index.html](index.html) in a recent WebGL 2 browser. Both worlds and their
 
 Press M to mute or R to restart. Try a different first sprout to see another tide and change the seed in **Remix**. The game remembers the tides you’ve seen until you reload.
 
+## Play a duet
+
+Choose **Play a duet** at the lotus, **Jump to a duet** in Help or [start with an amber goldfish](https://autopoiesis.worldneverends.com/frames/baylight.html#duet=SUN-02-232). Copy the invitation into your AI chat. Play a turn together, then paste your partner’s reply. A friend can write it too. Choose **Play with the tree** for an offline round.
+
+1. Watch the three notes. Answer each with a higher (+), lower (−) or unchanged (=) note. Wrap around between 1 and 3. A miss leaves earlier answers intact.
+2. Try different final notes with the lanterns, keys 1–3 or the three choices. Each calls a different creature into the 3D waterfront. **Keep this ending** or Enter commits the choice. Can you bring all three tides together in three consecutive turns?
+3. Check your partner’s prediction at the lotus. **Play on** uses the new tune and the rule you chose. **Tell my partner** or **New verse** lets you choose the next kind of turn and bring back one detail. Copy the new invitation yourself. Nothing is sent to an AI by the game.
+4. To continue elsewhere, copy **Pass on our duet** before leaving the tree. Paste those four lines into another duet. They carry the current gift, choices, rules and stories. The session’s prediction and recent choices stay behind.
+
 ## Pass a keepsake to a friend
 
 Choose **Leave a gift**, pick a creature, an enamel finish and three notes, then select **Seal & share**. Send the short code. The hosted edition also provides a link. A friend with an offline copy can open **?**, enter the code and select **Use code**. The gift travels in the code itself. There’s no account, shared inbox or server save.
 
 ## Make another game
 
-Choose **Remix Baylight** in Help, **Remix** after the photograph or **Make a game** after opening the lotus. The prompt carries your tide or the creature, enamel, melody and code of your gift.
+Choose **Remix Baylight** in Help, **Remix** after the photograph or **Make a game** at the lotus or **Invite your agent** while designing a gift. The prompt carries your tide or the creature, enamel, melody and code of your gift. Choose a rule with your agent and play a small version together. A player’s choice in the next game can change the last note of the gift and send it back to Baylight.
 
 1. Start with **Discover** and copy the prompt to your AI. If the browser selects the text, use Copy on the selection.
 2. If your agent cannot open links, attach the [starter ZIP](https://autopoiesis.worldneverends.com/create/baylight-create.zip). The live 3D starter needs internet access. It also includes a saved scene and measured points for agents without a browser. Baylight itself plays offline.

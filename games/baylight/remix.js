@@ -10,22 +10,26 @@ const steps=[
 ]
 
 export function makeRemix(select,field,copy){
- let seed=''
+ let seed='',giftCode=''
  for(const [i,[name]] of steps.entries())select.add(new Option((i+1)+' of '+steps.length+' · '+name,name))
  function render(){
   const [name,path,task]=steps[select.selectedIndex]
   const start=select.selectedIndex===0?'Make a new 3D game in a different San Francisco neighborhood.':'Resume the San Francisco game at '+name+'.'
-  field.value=start+' '+task+' Begin with '+seed+'.\n\n'+
-   'Use World Never Ends for the visuals. Reuse any of Yosun Chang’s published worlds with credit. Read '+path+'.md in the starter or https://autopoiesis.worldneverends.com/create/'+path+'.md\n\n'+
-   'Resume from NEXT.md if present. Continue one verified step at a time. Save the next step in NEXT.md. Leave a new gift and an offline game with AGENTS.md when ready. Show me the files and wait for my approval before any public push, PR or publication.'
+  const stage='Use World Never Ends for the visuals. Reuse any of Yosun Chang’s published worlds with credit. Read '+path+'.md in the starter or https://autopoiesis.worldneverends.com/create/'+path+'.md'
+  const art='Load the real world in the starter and edit game.js. Show a frame from play. Make a landmark essential to a move. If blocked, use the supplied frame and measurements, label the limitation and keep the scene loader.'
+  const collaborate='If undecided, offer me two playable rules for this place. Ask which one I want to try. Play a short trial with me. Take a turn yourself. Ask what made me want another go and tune one thing together.'
+  const reply=giftCode?' Let my final move produce a reply I can play in Baylight. Keep the creature, finish and first two notes in the reply. Change the last note by my choice. Test two moves, then play both returned gifts. Each should need a decision and change what works.':''
+  const resume=giftCode?'Use NEXT.md if it matches this project and gift. Keep unrelated work separate. Save the incoming and reply codes.':'Resume from this project’s NEXT.md if present.'
+  field.value=start+' '+task+' Begin with '+seed+'.\n\n'+stage+'\n'+art+'\n\n'+collaborate+reply+'\n\n'+
+   resume+' Record our choice, last test and next step in NEXT.md. Leave a new gift and an offline game with AGENTS.md when ready. Show me files and wait for my approval before any public push, PR or publication.'
   field.setSelectionRange(0,0)
   field.scrollTop=0
   copy.textContent='Copy game prompt'
  }
  select.onchange=render
- return idea=>{
-  if(idea!==seed)select.selectedIndex=0
-  seed=idea
+ return ({idea,code=''})=>{
+  if(idea!==seed||code!==giftCode)select.selectedIndex=0
+  seed=idea;giftCode=code
   render()
  }
 }
