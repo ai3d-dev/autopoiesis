@@ -1,7 +1,7 @@
 // The collection has no accounts, databases, deployment secrets or runtime
 // calls to GitHub. Only reviewed, explicitly packaged files are reachable.
 import {starterArchive,starterFiles} from './create.mjs'
-import {demoFiles,movie} from './demo.mjs'
+import {demoFiles} from './demo.mjs'
 const basePolicy="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; "
 const sitePolicy=basePolicy+"script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; frame-src 'self'; frame-ancestors 'none'"
 const gamePolicy=basePolicy+"script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; "
@@ -76,7 +76,8 @@ export default {
   else return plain(404,'No such game or file.')
   const upstream=new Request(new URL(target,url),{method:request.method})
   const validator=request.headers.get('If-Range')
-  const range=path===movie&&request.method==='GET'&&
+  const mediaType=demoFiles.get(path)
+  const range=mediaType==='video/mp4'&&request.method==='GET'&&
    request.headers.get('Range')?.match(/^bytes=(?!-$)(\d*)-(\d*)$/i)
   if(range&&!validator)upstream.headers.set('Range',range[0])
   let asset=await env.ASSETS.fetch(upstream)
@@ -91,9 +92,9 @@ export default {
   headers.set('X-Content-Type-Options','nosniff')
   headers.set('Permissions-Policy','camera=(), microphone=(), geolocation=(), payment=(), usb=()')
   headers.set('Cache-Control','public, no-transform, max-age=0, must-revalidate')
-  if(demoFiles.has(path)){
-   headers.set('Content-Type',demoFiles.get(path))
-   if(path===movie)headers.set('Accept-Ranges','bytes')
+  if(mediaType){
+   headers.set('Content-Type',mediaType)
+   if(mediaType==='video/mp4')headers.set('Accept-Ranges','bytes')
   }else if(download||path===starterArchive){
    headers.set('Content-Disposition','attachment; filename="'+path.split('/').at(-1)+'"')
    headers.set('Content-Type',path.endsWith('.html')?'application/octet-stream':'application/zip')
