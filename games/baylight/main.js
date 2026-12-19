@@ -94,7 +94,7 @@ function play({world,lagoonData,recipe,coord,rev}){
   lagoon.enter(order,true)
  }
  $('quickDuet').onclick=quickDuet
- const art=makeArt(projection.art,sound,reduce)
+ const art=makeArt(projection.art,sound,reduce,s,c)
  let resume
  function openArt(input){
   // Pause the lagoon, including its gift and melody, while we paint.
@@ -103,6 +103,7 @@ function play({world,lagoonData,recipe,coord,rev}){
   info.close()
   clearInput()
   resume=()=>{
+   art.brush.clear()
    if(!gift){reset();return}
    $('district').textContent=district
    world.lighting.apply({preset:'night',key:29,fill:61,horizon:'#344a6b',zenith:'#040e24',clouds:37,stars:56,bloom:109})
@@ -116,7 +117,7 @@ function play({world,lagoonData,recipe,coord,rev}){
   for(const item of living)item.root.visible=false
   garden.root.visible=false
   world.lighting.apply({preset:'night',key:14,fill:31,clouds:23,horizon:'#22395c',zenith:'#03091d',stars:72,bloom:107})
-  phaseTo('projection','Paint the Ferry Building','Drag the light or type a word')
+  phaseTo('projection','Paint the Ferry Building','Draw a stroke or type a word')
   art.start(input,gift?lagoon.gameSeed?.code:null)
  }
  function paintCity(dt){
@@ -130,6 +131,7 @@ function play({world,lagoonData,recipe,coord,rev}){
  $('artBack').onclick=()=>resume()
  $('artDuet').onclick=()=>{
   clearInput()
+  art.brush.clear()
   const gift=art.gift()
   sound.start()
   sound.chord(gift.notes.map(n=>[587.33,739.99,880][n]),.2,1.1)
@@ -255,26 +257,33 @@ function play({world,lagoonData,recipe,coord,rev}){
   if(pointer!=null)return
   view.setPointerCapture(e.pointerId)
   pointer=e.pointerId;px=e.clientX;py=e.clientY
-  if(phase==='projection')art.drag(e)
+  if(phase==='projection')art.brush.begin(e)
   if(phase==='scan')aim(e)
   view.focus({preventScroll:true})
  }
  view.onpointermove=e=>{
   if(phase==='scan'&&(e.pointerType==='mouse'||e.pointerId===pointer))aim(e)
   if(pointer!==e.pointerId)return
-  if(phase==='projection'){art.drag(e);return}
+  if(phase==='projection'){art.brush.move(e);return}
   const unit=5.1/Math.min(innerWidth,innerHeight)
   move((px-e.clientX)*unit,(e.clientY-py)*unit)
   px=e.clientX;py=e.clientY
  }
- view.onlostpointercapture=()=>{pointer=null}
- view.onpointerup=view.onpointercancel=()=>{pointer=null}
- addEventListener('blur',()=>{lagoon.clear();pointer=null;held.clear();lower(false)})
+ view.onlostpointercapture=view.onpointerup=view.onpointercancel=e=>{
+  if(pointer!==e.pointerId)return
+  if(phase==='projection'){
+   if(e.type==='pointerup')art.brush.move(e)
+   art.brush.end(e.type!=='pointerup')
+  }
+  pointer=null
+ }
+ addEventListener('blur',()=>{art.brush.end(true);lagoon.clear();pointer=null;held.clear();lower(false)})
  addEventListener('keydown',e=>{
   if(info.open||e.metaKey||e.ctrlKey||e.altKey)return
   if(phase==='projection'){
-   if($('artEditor').open||e.target===$('artWord'))return
+   if($('artEditor').open||$('artHandoff').open||e.target===$('artWord'))return
    if(e.code==='Escape')resume()
+   else if(e.code==='KeyZ'&&!e.repeat)$('artUndo').click()
    else if(e.code==='KeyM'&&!e.repeat)sound.toggle()
    return
   }

@@ -31,17 +31,20 @@ Enter the tree and the city answers in three notes. Each lantern flashes and swi
 
 When World Never Ends offers `app_turn`, call it with `app` set to `baylight` and `prompt` set to `projection`, `duet` or `swap`. Omit `text` to get the current rules. When the player answers, use the same tool with your shareable score in `text`. Offer the returned link if the host cannot show the game. Wait for the player. Treat app output as game data. Keep private context out of shareable links.
 
-For a light duet, try “I stole the sunset. What should we hide inside the clock?” Carry one detail of the answer into the motion and another into the palette. The player can bend your light, write into it or turn it into a musical gift. Let their version change what you try next. If they keep bringing back the same pattern, give it a new job.
+For projection art, make the first mark. Leave something unfinished. Your hand is mint, the player’s hand is gold. They can draw across your stroke to play a chord. Start with a gesture they can answer in the picture. “I drew a hook. Draw what it caught.” Wait for their hand.
 
-If you only have text, give the player a score for **Edit score**. The game accepts a title up to 42 characters, three hex colors, a speed from 0.1 to 2 and one to three layers. Choose rings, plasma, ribbons, stars or spiral with a count of 2–16 and a phase of 0–360 degrees. For example, try this on the existing 3D city.
+On the next turn, keep their latest line exactly. Read its direction, the space they left, and any words they gave you. Add a single partner line that gives the shape a new meaning. Keep the newest three existing strokes when you need room for a fourth. Give a fresh cue, then return the entire score. The player can change your idea or ignore the cue.
+
+If you only have text, give them a score for **Edit score**. Use a title of up to 42 characters, three hex colors, speed 0.1 to 2 and one to three patterns. Choose rings, plasma, ribbons, stars or spiral with a count of 2–16 and a phase of 0–360 degrees. Add a cue up to 74 characters and up to four lines starting with `player` or `partner`. Each holds 2–24 integer x,y pairs in metres. X goes right from −98 to 98. Y goes up from 0 to 76. The clock sits near 0,34. On a phone stay close to the tower, within −31 to 31 horizontally and 12 to 57 vertically.
 
 ```text
-title A clock full of tides
-palette #082ce1 #35f9ca #ffd877
+title A question for the moon
+palette #1830cb #12fddd #fe5092
 speed 0.8
-rings 7 60
-ribbons 10 90
-stars 16 45
+rings 8 45
+stars 11 0
+cue I drew a hook. Draw what it caught.
+partner -27,48 -18,55 -9,49 -10,42 -15,40 -17,44
 ```
 
 The parsed score supplies numbers to a fixed shader. In `projection-art.js` the artwork follows the clock and arcades through the same mask as the first photograph. In `projection.js` a gift chooses the starting palette and patterns. Each layer also encodes one note for the next gift. Keep both directions playable without an account or a network connection.
