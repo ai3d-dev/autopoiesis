@@ -3,7 +3,12 @@
 import {starterArchive,starterFiles} from './create.mjs'
 const basePolicy="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; "
 const sitePolicy=basePolicy+"script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; frame-src 'self'; frame-ancestors 'none'"
-const framePolicy=basePolicy+"script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; frame-ancestors 'self'; sandbox allow-scripts"
+const gamePolicy=basePolicy+"script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; "
+const framePolicy=gamePolicy+"frame-ancestors 'self'; sandbox allow-scripts"
+// Only reviewed games can appear in a chat host. Keep the ordinary player
+// same-site and omit its popup and download privileges from the embed.
+const embeds=new Map([['/embed/baylight.html','/frames/baylight.html']])
+const embedPolicy=gamePolicy+"frame-ancestors 'self' https://worldneverends.com https://chatgpt.com https://*.chatgpt.com https://*.oaiusercontent.com https://claude.ai https://*.claude.ai https://*.claudeusercontent.com https://*.claudemcpcontent.com; sandbox allow-scripts"
 const slug='[a-z0-9]+(?:-[a-z0-9]+)*'
 const playerPath=new RegExp('^/('+slug+')/?$')
 const downloadPath=new RegExp('^/downloads/('+slug+')[.](html|zip)$')
@@ -21,8 +26,10 @@ export default {
   const url=new URL(request.url)
   const path=url.pathname
   const game=path.match(playerPath),frame=path.match(framePath),download=path.match(downloadPath)
+  const embed=embeds.get(path)
   let target
   if(path==='/')target='/index.html'
+  else if(embed)target=embed
   else if(game)target='/players/'+game[1]+'.html'
   else if(download?.[2]==='html')target='/frames/'+download[1]+'.html'
   else if(files.has(path)||infoPath.test(path)||frame||download||starterPaths.has(path)||path===starterArchive)target=path
@@ -31,7 +38,8 @@ export default {
   if(!asset.ok)return plain(404,'No such game or file.')
   const headers=new Headers(asset.headers)
   const privileged=frame?.[1]==='baylight'
-  headers.set('Content-Security-Policy',frame?framePolicy+(privileged?' allow-popups allow-popups-to-escape-sandbox allow-downloads':''):sitePolicy)
+  const policy=frame?framePolicy+(privileged?' allow-popups allow-popups-to-escape-sandbox allow-downloads':''):sitePolicy
+  headers.set('Content-Security-Policy',embed?embedPolicy:policy)
   headers.set('Referrer-Policy','no-referrer')
   headers.set('X-Content-Type-Options','nosniff')
   headers.set('Permissions-Policy','camera=(), microphone=(), geolocation=(), payment=(), usb=()')

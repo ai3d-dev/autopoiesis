@@ -24,6 +24,18 @@ test('a frame cannot inherit the archive origin or open arbitrary windows',async
  assert.doesNotMatch(baylight,/allow-same-origin|allow-top-navigation/)
  assert.match(baylight,/allow-downloads/)
 })
+test('only the approved app embed can appear inside a chat host',async()=>{
+ const res=await request('/embed/baylight.html')
+ assert.equal(await res.text(),'/frames/baylight.html')
+ const csp=res.headers.get('content-security-policy')
+ assert.ok(csp.includes('https://chatgpt.com'))
+ assert.match(csp,/default-src 'none'/)
+ assert.match(csp,/sandbox allow-scripts/)
+ assert.doesNotMatch(csp,/allow-popups|allow-same-origin|allow-forms|allow-downloads|allow-top-navigation/)
+ assert.equal((await request('/embed/other.html')).status,404)
+ assert.equal((await request('/embed/baylight.html','POST')).status,405)
+ assert.doesNotMatch((await request('/frames/baylight.html')).headers.get('content-security-policy'),/chatgpt/)
+})
 test('only reviewed Create files are reachable and all source is inert',async()=>{
  for(const file of starterFiles){
   const path='/create/'+file
