@@ -37,8 +37,11 @@ export function makeArt(u,sound,reduce){
   const tones=lightGift(art).notes.map(n=>[587.33,739.99,880][n])
   sound.chord(tones,.17,1.5)
  }
- $('artForm').onsubmit=e=>{
-  e.preventDefault()
+ // Sandboxed players cannot submit forms, even to the same document.
+ word.onkeydown=e=>{
+  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('artKeep').click()}
+ }
+ $('artKeep').onclick=()=>{
   if(!word.value.trim())return
   commit(current,word.value.trim())
   $('artCue').textContent='“'+kept+'” is in the lights. What happens next?'
