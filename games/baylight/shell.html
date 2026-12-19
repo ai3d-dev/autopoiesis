@@ -35,13 +35,16 @@
  <div id="guide">Drag the camera or use the arrow keys</div>
  <button id="shutter" aria-label="Take photograph" title="Shutter (Space)"><span></span></button>
  <div id="end"><button id="replay">Play again</button><button id="compare" title="Hold to lower the lens (Space)">Hold to compare</button><button id="create">Remix</button><button id="enter">Enter the tree</button></div>
- <div id="composer"><div id="tune" aria-label="Change the three notes"><button></button><button></button><button></button></div><button id="audition" aria-label="Play your melody" title="Play your melody"><svg viewBox="0 0 24 24"><path d="M6 4l13 8-13 8z"/></svg></button><button id="growDesign">Make a game</button></div>
+ <div id="composer"><div id="tune" aria-label="Change the three notes"><button></button><button></button><button></button></div><button id="audition" aria-label="Play your melody" title="Play your melody"><svg viewBox="0 0 24 24"><path d="M6 4l13 8-13 8z"/></svg></button><button id="growDesign">Invite your agent</button></div>
  <div id="voyage">
   <button id="skip">Skip flight</button>
   <button id="listen">Hear it again</button>
   <button id="wind">Hold to wind</button>
+  <div id="duetActions"><button id="playOn">Play a duet</button><button id="conduct" hidden>New verse</button></div>
+  <div id="branches" aria-label="Choose an ending"><button></button><button></button><button></button></div>
+  <button id="keepSong" class="gold">Keep this ending</button>
   <div id="present">
-   <button id="explore">Explore</button><button id="give">Leave a gift</button><button id="newGame" class="gold">Make a game</button>
+   <button id="explore">Explore</button><button id="give">Leave a gift</button><button id="newGame">Make a game</button>
   </div>
   <div id="travel">
    <button id="farther" aria-label="Previous view">←</button><button id="home">Keepsake</button><button id="closer" aria-label="Next view">→</button>
@@ -53,6 +56,8 @@
  </div>
 </footer>
 <button id="back">Back to Bay</button>
+<div id="roundTag" class="tiny" hidden></div>
+<div id="rule" aria-label="Musical rule"></div>
 <div id="score" class="tiny" role="status"></div>
 <div id="invitation" class="tiny" hidden>A gift sleeps in the tree</div>
 </div>
@@ -65,9 +70,11 @@
  <a target="_blank" rel="noopener noreferrer" href="https://github.com/ai3d-dev/autopoiesis/tree/main/games/baylight">Source ↗</a>
 </nav>
 <div id="how"><h2>A trick of perspective</h2>
+<button id="quickDuet" class="gold">Jump to a duet</button>
 <p>Two bronze otters guard a broken pearl. They stand at different distances. Move your camera until their paws meet in the viewfinder, then press the shutter.</p><p>Sweep the light over the Ferry Building. Hold it where the roots glow. The first root chooses which of three tides will visit. Try a different first root when you return.</p>
 <p>Two branches will grow at different distances. Move your camera until both pairs of golden buds meet around the clock. Hold Shift or the peek button to see the ordinary tower. Take a second photograph.</p>
 <p>Enter the tree. Listen for three chimes or watch the pearls light up. Ring the lanterns in the same order, then wind the lotus to open it. You can design a gift for a friend, who can use the link or enter the code here.</p>
+<p>After the lotus opens, choose <b>Play a duet</b>. Your AI or the tree writes three possible endings. Answer each bell one higher (+), one lower (−) or the same (=). Try different last notes on the waterfront, then keep one. Can you bring all three tides together in three turns?</p>
 <div class="choices"><input id="code" aria-label="Gift code" placeholder="Gift code" maxlength="16" autocomplete="off" spellcheck="false"><button id="receive">Use code</button></div>
 <p id="receipt" role="status"></p>
 <p><b>Autopoiesis</b> is how one game grows into another. Open the lotus and choose <b>Make a game</b>. Give your AI the creature and its three notes to invent a new playable mystery for the next person.</p>
@@ -83,14 +90,37 @@
 <div class="nextStory">
  <span class="tiny">Autopoiesis</span>
  <p id="parcelIdea"></p>
- <p>Test the idea behind Autopoiesis. Give this creature and its song to your agent as the first clue in a new game. Let the next player pass on a gift of their own.</p>
+ <p>Make a game with your agent. The last move can change the tune you bring back to Baylight.</p>
  <button id="seed">Make a game from this gift</button>
 </div>
+</div>
+<div id="duet" hidden>
+ <h2>Play a duet</h2>
+ <div id="duetName" class="tiny"></div>
+ <p id="duetLead"></p>
+ <div class="promptRow"><label for="duetMode">Your next turn</label><select id="duetMode">
+  <option>Surprise me</option><option>More like that</option><option>Swap roles</option>
+ </select></div>
+ <input id="callback" hidden maxlength="80" aria-label="One detail to bring back next turn" placeholder="Bring back… (optional)">
+ <textarea readonly id="duetPrompt" rows="2" aria-label="Invitation to play a duet"></textarea>
+ <div class="choices"><button class="gold" id="copyDuet" data-field="duetPrompt">Copy invitation</button><button id="treeReply">Play with the tree</button></div>
+ <label for="reply">Paste your partner’s reply.</label>
+ <textarea id="reply" rows="3" maxlength="1024" spellcheck="false" placeholder="Gift code and three lines of music, or just a gift code"></textarea>
+ <div id="replyError" role="alert"></div>
+ <button id="playReply">Play reply</button>
+ <p class="controls">A gift code works too. Play with the tree offline. Nothing is sent automatically.</p>
+ <details id="passSong" hidden>
+  <summary>Pass on our duet</summary>
+  <p>Share these four lines with a friend. After opening their lotus, they can paste them here to continue your story.</p>
+  <textarea readonly id="songText" rows="4" aria-label="Current gift and duet"></textarea>
+  <button id="copySong" data-field="songText">Copy duet</button>
+ </details>
 </div>
 <div id="remix" hidden><h2>Grow another mystery</h2>
 <div id="giftIdentity" hidden><span id="giftName"></span><span id="giftNotes" class="tiny"></span></div>
 <p id="giftIdea">What else could a photograph wake in San Francisco?</p>
-<p>World Never Ends supplies the 3D city. Your AI can start with one clue and leave a playable game for the next creator.</p>
+<p>Choose a rule with your agent. Try it in a World Never Ends scene and decide together what to change.</p>
+<button id="playHere" hidden>Play a duet here instead</button>
 <div class="promptRow"><label for="progress">Start or resume</label><select id="progress"></select></div>
 <textarea readonly id="prompt" aria-label="Game remix prompt" rows="5"></textarea>
 <div class="choices"><button id="copy" data-field="prompt">Copy game prompt</button>

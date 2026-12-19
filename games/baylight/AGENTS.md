@@ -26,9 +26,26 @@ Enter the tree and the city answers in three notes. Each lantern flashes and swi
 - A gift replaces the melody with a friend's tune. Its code encodes the creature, finish and three notes. For example, `MOON-01-231` gives a whale calf in peacock enamel and rings the middle, right and left bells in turn. This works offline. A new game could pass along a wind direction or a tide chart that changes its first puzzle.
 - The city comes from https://worldneverends.com/go/1,3?rev=edb277d6bf55faee8e2ca513f1fe712166a32ce5 . The recipe and its citations are preserved in the compressed city package. See game.json, README.md and NOTICES.txt before reuse.
 
+## Take a turn with the player
+
+Before writing a new game, try playing a duet. Make a move that gives your partner something to do. Bottle a sound on the pier, for instance. What could they put in the bottle that would change the sound? Let their reply alter your own next move. If they ask for a different kind of turn, try exchanging roles.
+
+The invitation contains a gift and can carry a prediction result, recent choices and a detail the player wants back. After the player answers, give them a gift code with an optional prediction. For example, `SUN-02-232?2` bets on goldfish. This one line works on its own. To write your own endings append three lines, one per creature, in this order.
+
+```text
+SUN-02-232?2
++=- | Wake the fog | A young whale unrolls the fog like a sail.
+-++ | Light the pier | A goldfish lends its glow to the last ferry.
+=-- | Dive for stars | A jellyfish brings up three stars. One still drips seawater.
+```
+
+Each line supplies a three-beat rule, a short action and a consequence. Use at most 24 characters for an action and 90 for a consequence. Use plain text. The gift’s final note selects the opening rule. Each sign moves that beat one bell higher (+), lower (−) or nowhere (=), wrapping between 1 and 3. The first two answers become the new tune’s first two notes. The third answer influences the enamel. The ending the player keeps sets the final note, creature and next rule.
+
+Try two possible endings before committing. Only the committed choice should return in the next gift. In `duet.js` the score is plain data. In `duet-play.js` the last two kept choices join the current preview in the waterfront renderer. Verify all three animals appear together and the prediction is settled only once. Restart clears the session.
+
 ## The Autopoiesis experiment
 
-Can an ending become another game? Open the lotus and choose **Make a game**. The prompt gives a new agent the creature, its finish, the bell sequence and the gift code. Turn one of those details into a rule the player can discover. For example, three notes could light the windows a ferry needs to find its way home. Let the player finish with a new gift and a prompt of their own.
+Can an ending become another game? Open the lotus and choose **Make a game**. The prompt passes on the creature, its finish, the bell sequence and the gift code. Choose a rule with your agent, then play the smallest version and decide what to change. Load the World Never Ends starter scene and make a landmark necessary to the move. Show a frame from actual play. Try both returned gifts as a new player. If either wins by doing nothing, give the player a decision that changes the result. The reply can seed another game or be played back inside Baylight.
 
 Test the handoff in a fresh conversation. A coding agent can build and test a separate playable folder. For a private 3D study instead, give the keepsake prompt to a World Never Ends MCP connection. Verify that the draft or game carries the specific gift. Keep drafts private and review the files with the creator before public submission.
 

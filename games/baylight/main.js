@@ -97,8 +97,9 @@ function play({world,lagoonData,recipe,coord,rev}){
   if(!reduce.matches)$('flash').animate([{opacity:.88*k},{opacity:0}],{duration:530,easing:'ease-out'})
  }
  function phaseTo(value,goal,guide){
+  // Swapping live endings keeps the animals already on screen in motion.
+  if(phase!=='reward'||value!=='reward')opened=time
   phase=document.body.dataset.phase=value
-  opened=time
   $('goal').textContent=goal;$('guide').textContent=guide
   const n=['seek','locked'].includes(phase)?0:phase==='scan'?1:phase==='won'?3:2
   $('stage').textContent='0'+(n+1)+'  /  04'
@@ -106,13 +107,24 @@ function play({world,lagoonData,recipe,coord,rev}){
   view.setAttribute('aria-label',goal+'. '+guide)
  }
  const order=[]
- const lagoon=makeLagoon({unpack:()=>lagoonData,phaseTo,sound,reduce,fade,openInfo,returnToBay:()=>won()})
+ const lagoon=makeLagoon({unpack:()=>lagoonData,phaseTo,sound,reduce,fade,openInfo,returnToBay:()=>chosen<0?reset():won()})
  function enter(){
   if(phase!=='won'||$('enter').disabled)return
   clearInput()
   lagoon.enter(order)
  }
  $('enter').onclick=enter
+ function quickDuet(){
+  info.close()
+  clearInput()
+  guardians.visible=false
+  if(phase!=='won'){
+   chosen=-1
+   world.lighting.apply({preset:'night',key:29,fill:61,horizon:'#344a6b',zenith:'#040e24',clouds:37,stars:56,bloom:109})
+  }
+  lagoon.enter(order,true)
+ }
+ $('quickDuet').onclick=quickDuet
  const seekText='Drag the camera or use the arrow keys'
  function reset(){
   if(info.open)info.close()
@@ -264,11 +276,14 @@ function play({world,lagoonData,recipe,coord,rev}){
   held.clear();pointer=null;lower(false)
   lagoon.clear()
   $('how').hidden=!!remix;$('remix').hidden=remix!==true;$('parcel').hidden=remix!=='parcel'
+  $('duet').hidden=remix!=='duet'
+  $('playHere').hidden=!lagoon.gameSeed||lagoon.playing
+  $('quickDuet').hidden=phase!=='seek'&&phase!=='won'
   $('copyArtifact').textContent='Copy 3D prompt'
   $('curiosity').open=false
   if(!info.open)info.showModal()
   // Scroll a visible textarea so a previous manual copy can't hide the new clue.
-  if(remix===true)showPrompt(lagoon.gameSeed||(tides[chosen]??tides[1]).seed)
+  if(remix===true)showPrompt(lagoon.gameSeed??{idea:(tides[chosen]??tides[1]).seed})
   info.scrollTop=0
  }
  $('help').onclick=()=>openInfo(false)
@@ -392,28 +407,32 @@ function play({world,lagoonData,recipe,coord,rev}){
  // the projection or the two photographic puzzles.
  const finalAim=()=>lerp(41,59,smootherstep(c.aspect,.45,1.1))
  const finalWidth=()=>Math.min(215,lerp(143,152,smootherstep(c.aspect,.45,1.1))+c.aspect*48)
- function reveal(dt){
+ function reveal(dt,voices){
   const elapsed=time-(phase==='won'?wait:opened)
-  const t=reduce.matches?6:elapsed
+  const t=reduce.matches?6:elapsed+(voices?5.8:0)
+  const lead=voices?voices.at(-1):chosen
   const rise=smootherstep(t,.68,4.6)
   const extra=Math.max(0,(1.4-c.aspect)*5)*rise
-  c.position.set(lastView.x+rise*(reduce.matches?0:Math.sin(time*.17)*5.7),lerp(dialY,36,rise)+lastView.y,140+extra)
-  c.lookAt(lastView.x*.23,lerp(dialY,finalAim(),rise)+lastView.y*.54,0)
+  c.position.set((voices?0:lastView.x)+rise*(reduce.matches?0:Math.sin(time*.17)*5.7),lerp(dialY,36,rise)+(voices?0:lastView.y),140+extra)
+  c.lookAt(voices?0:lastView.x*.23,lerp(dialY,finalAim(),rise)+(voices?0:lastView.y*.54),0)
   c.rotateX(-.038*(1-rise))
   c.fov=lerp(fov(62,88,140),fov(156,finalWidth(),140+extra),rise)
   c.updateProjectionMatrix()
   projection.update(reduce.matches?0:time,dt,1,discovered,false,.21+.79*rise)
-  garden.update(t,1-smootherstep(t,2.42,4.02),1,smootherstep(t,0,.88),chosen)
+  garden.update(t,1-smootherstep(t,2.42,4.02),1,smootherstep(t,0,.88),lead)
   if(!reduce.matches&&t>=contactTime&&t-dt<contactTime){
    sound.tone(98,1.12,0,.24,.49,.045)
    sound.tone(146.83,1.45,.09,.14,1.003,.18)
   }
-  grove.update(t,chosen)
-  sea.update(Math.max(0,t-.58))
-  swim(whale,t,false)
-  if(chosen===0)swim(calf,t-1.04,true)
-  if(chosen===1)school.update(t)
-  if(chosen===2)bloom.update(Math.max(0,t-1.9))
+  grove.update(t,lead)
+  // In a duet the last three choices conduct the city's actual wildlife.
+  // Clear the previous cast before previewing or returning to the original tide.
+  for(const item of [sea,whale,calf,school,bloom])item.root.visible=false
+  if(!voices)sea.update(Math.max(0,t-.58))
+  if(!voices||voices.includes(0))swim(whale,t,false)
+  if(voices?voices.includes(0):chosen===0)swim(calf,t-1.04,true)
+  if(voices?voices.includes(1):chosen===1)school.update(t)
+  if(voices?voices.includes(2):chosen===2)bloom.update(Math.max(0,t-1.9))
   if(compare){
    for(const item of living)item.root.visible=false
    projection.group.visible=false
@@ -435,7 +454,13 @@ function play({world,lagoonData,recipe,coord,rev}){
   last=now
   if(!info.open&&!document.hidden){
    if(lagoon.active){
-    if(phase==='crossing'&&!reduce.matches){
+    if(phase==='reward'){
+     time+=dt
+     reveal(dt,lagoon.voices)
+     world.draw(reduce.matches?0:time)
+     requestAnimationFrame(tick);return
+    }
+    if(phase==='crossing'&&!reduce.matches&&!lagoon.quick){
      const f=smootherstep(time-opened,0,.89)
      c.fov=lerp(fov(156,finalWidth(),c.position.z),14,f)
      c.lookAt(0,lerp(finalAim(),dialY,f),0)
@@ -462,5 +487,6 @@ function play({world,lagoonData,recipe,coord,rev}){
   requestAnimationFrame(tick)
  }
  reset()
+ if(lagoon.direct)quickDuet()
  requestAnimationFrame(tick)
 }

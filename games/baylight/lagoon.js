@@ -1,6 +1,8 @@
 import {MathUtils,Vector2} from 'three'
 import {composeVisit} from './vendor/lagoon-player.mjs'
 import {moonlight} from './moonlight.js'
+import {makeDuet} from './duet-play.js'
+import {duetLights} from './duet-lights.js'
 import {chimes,house} from './lanterns.js'
 
 const $=id=>document.getElementById(id)
@@ -26,18 +28,19 @@ export function makeLagoon({unpack,phaseTo,sound,reduce,fade,returnToBay,openInf
  const canvas=$('lagoon'),view=$('view'),score=$('score'),held=new Set()
  const city=$('district').textContent
  const originalArtifact=$('artifactPrompt').defaultValue
- let gameSeed=''
+ let gameSeed=null,quick=false
  const originalIdea=$('giftIdea').textContent
  function clearGift(){
   $('giftIdentity').hidden=true
   $('giftIdea').textContent=originalIdea
   $('artifactPrompt').value=originalArtifact
-  gameSeed=''
+  gameSeed=null
  }
  const look=new Vector2(),offset=new Vector2()
- let world,lens,bells,haven,loading,views,ready=false,active=false
+ let world,lens,bells,lights,haven,loading,views,ready=false,active=false
  let at='',age=0,time=0,firstFrame=true,slow=0,density=1
- let incoming=decode(location.hash.startsWith('#gift=')?location.hash.slice(6):'')
+ const direct=location.hash.startsWith('#duet=')&&decode(location.hash.slice(6))
+ let incoming=direct||decode(location.hash.startsWith('#gift=')?location.hash.slice(6):'')
  let gift,arrangement,step=0,misses=0,hover=-1,wind=0,spin=0,pointer,x,y,winding=false
  let destination=0,distance=0,previous=-1,edit=0
  const stages=['lagoon','inlet','roots','blossom','gallery','veil']
@@ -63,6 +66,7 @@ export function makeLagoon({unpack,phaseTo,sound,reduce,fade,returnToBay,openInf
  }
  function reset(replay=false){
   if(replay)incoming=null
+  duet.reset();lights?.reset()
   if(active)sound.lagoon(false)
   active=false;at=''
   clear()
@@ -85,6 +89,7 @@ export function makeLagoon({unpack,phaseTo,sound,reduce,fade,returnToBay,openInf
   world=await composeVisit(recipe,{canvas,buildGeometry:async()=>({parts,graph:null})})
   lens=moonlight(world)
   bells=chimes()
+  lights=duetLights(bells)
   haven=house()
   world.s.add(bells.root,haven.root)
   ready=true
@@ -93,15 +98,20 @@ export function makeLagoon({unpack,phaseTo,sound,reduce,fade,returnToBay,openInf
   reset();returnToBay()
   view.focus({preventScroll:true})
  }
- function enter(order){
+ function enter(order,shortcut=false){
+  quick=shortcut
+  duet.reset();lights?.reset()
   clearGift()
   active=true;firstFrame=true
   canvas.hidden=true;view.hidden=false
   document.body.classList.add('inside')
   document.body.classList.remove('comparing')
   set('crossing','Through the clock','Following the roots into Lantern Lagoon…')
-  sound.start()
-  sound.chord([146.83,293.66,369.99,440,587.33],.24,2.4)
+  if(!quick){
+   sound.start()
+   sound.chord([146.83,293.66,369.99,440,587.33],.24,2.4)
+  }
+  if(order.length!==3)order=[0,1,2]
   arrangement=incoming?.notes||order.slice()
   gift=incoming?{...incoming,notes:arrangement.slice()}:
    {tide:order[0],pattern:order[0]+(order[1]===0?6:order[1]===2?3:0),notes:arrangement.slice()}
@@ -118,9 +128,15 @@ export function makeLagoon({unpack,phaseTo,sound,reduce,fade,returnToBay,openInf
   size();fade(.57)
   view.hidden=true;canvas.hidden=false
   $('district').textContent='Lantern Lagoon'
-  sound.lagoon(true)
+  if(!quick)sound.lagoon(true)
   haven.lotus.set(gift.tide,gift.pattern)
   bells.root.position.y=0
+  if(quick){
+   wind=1
+   present()
+   duet.invite()
+   return
+  }
   set('arriving')
   focus()
  }
@@ -174,12 +190,46 @@ export function makeLagoon({unpack,phaseTo,sound,reduce,fade,returnToBay,openInf
   $('giftIdea').textContent=$('parcelIdea').textContent=idea
   const spec='my Baylight gift ('+code+'), a clockwork lotus in '+finish.toLowerCase()+' enamel that opens to reveal a tiny '+creature.toLowerCase()+
    ' when the bells ring '+notes
-  gameSeed=spec+'. '+idea+' Turn the three notes into a clue the next player can discover'
+  gameSeed={idea:spec+'. '+idea+' Let the next player discover the three notes',code}
   $('artifactPrompt').value=originalArtifact.split('Sculpt')[0]+'Sculpt '+spec+'. Show it open in a bay window above the water. Give it real hinges, a winding ring and three bells. Engrave the note sequence on the pedestal. Set close and distant viewpoints. Verify the sightlines. Use save_draft to create a new private draft and show me the preview. Keep it unpublished.'
  }
+ const duet=makeDuet({
+  current:()=>gift,encode,decode,animals,enamels,openInfo,ring,sound,focus,
+  start(next,goal,guide){
+   clear()
+   view.hidden=next!=='reward'
+   canvas.hidden=!view.hidden
+   if(next==='reward'){
+    $('district').textContent=city
+    if(at!=='reward')fade(.35)
+   }
+   if(next==='call'){
+    if(quick)sound.lagoon(true)
+    fade(.36)
+    bells.root.position.y=0
+    hover=-1
+   }
+   set(next,goal,guide)
+   $('back').textContent=next==='reward'?'Cancel':'Keepsake'
+  },
+  finish(next){
+   gift=next
+   lights.reset()
+   haven.lotus.set(gift.tide,gift.pattern)
+   sound.blossom()
+   fade(.35)
+   spin=0
+   wind=reduce.matches?1:0
+   present()
+  },
+  cancel(){lights.reset();present()}
+ })
+ for(const [i,b] of duet.choices.entries())b.onclick=()=>duet.play(i,time,lights,at)
  function present(){
+  view.hidden=true;canvas.hidden=false
+  $('district').textContent='Lantern Lagoon'
   clear();prompts()
-  set('gift',stories[gift.tide],(incoming?'Someone left this for you. ':'Drag to turn it. ')+'Your AI can turn its song into a new game.')
+  set('gift',stories[gift.tide],duet.label()||(incoming?'Someone left this for you. ':'Drag to turn it. ')+'Play a duet with your agent or the tree. Let the last note change the city.')
   focus()
  }
  function describe(){
@@ -241,8 +291,8 @@ export function makeLagoon({unpack,phaseTo,sound,reduce,fade,returnToBay,openInf
  }
  $('code').onkeydown=e=>{if(e.key==='Enter')$('receive').click()}
  $('newGame').onclick=$('growDesign').onclick=$('seed').onclick=()=>openInfo(true)
- $('listen').onclick=()=>listen()
- $('back').onclick=()=>at==='give'?present():exit()
+ $('listen').onclick=()=>duet.active?duet.repeat():listen()
+ $('back').onclick=()=>duet.active?duet.stop():at==='give'?present():exit()
  $('skip').onclick=()=>{if(at==='arriving')listen();else if(at==='ascend')perch()}
 
  function navigate(delta){
@@ -277,11 +327,14 @@ export function makeLagoon({unpack,phaseTo,sound,reduce,fade,returnToBay,openInf
   if(e.repeat)return
   sound.start()
   if(k==='Escape'){$('back').click();return}
+  if(k==='Enter'&&at==='reward'){duet.keep();return}
   if(k==='Enter'&&(at==='arriving'||at==='ascend')){$('skip').click();return}
+  if(k==='Space'&&at==='answer'){duet.repeat();return}
   if(k==='Space'&&at==='echo'){listen();return}
   if(/^(Digit|Numpad)/.test(k)){
    const n=Number(k.at(-1))-1
-   if(at==='give')tune(edit,n)
+   if(duet.active)duet.play(n,time,lights,at)
+   else if(at==='give')tune(edit,n)
    else strike(n)
    return
   }
@@ -294,6 +347,7 @@ export function makeLagoon({unpack,phaseTo,sound,reduce,fade,returnToBay,openInf
  canvas.onpointerdown=e=>{
   if(pointer!=null)return
   sound.start();focus()
+  if(duet.active){duet.play(pick(e),time,lights,at);return}
   if(at==='echo'){strike(pick(e));return}
   if(at==='wind'&&Math.hypot(e.clientX-innerWidth*.5,e.clientY-innerHeight*.43)>Math.min(innerHeight*.35,innerWidth*.47))return
   canvas.setPointerCapture(e.pointerId)
@@ -301,7 +355,7 @@ export function makeLagoon({unpack,phaseTo,sound,reduce,fade,returnToBay,openInf
   winding=at==='wind'
  }
  canvas.onpointermove=e=>{
-  if(at==='echo'){
+  if(at==='echo'||at==='answer'||at==='compose'){
    hover=pick(e)
    canvas.style.cursor=hover>=0?'pointer':'default'
   }
@@ -336,7 +390,8 @@ export function makeLagoon({unpack,phaseTo,sound,reduce,fade,returnToBay,openInf
   const {lagoon,inlet,gallery}=views
   const normal=expand(56,1.1),close=expand(50,.82)
   let pose=inlet,fov=normal
-  bells.root.visible=['song','echo','retry','arriving','ascend'].includes(at)
+  if(duet.active)duet.tick(at,age,lights)
+  bells.root.visible=duet.active||['song','echo','retry','arriving','ascend'].includes(at)
   if(at==='arriving'){
    const t=reduce.matches?1:smootherstep(age,.34,3.9)
    pose=mix(lagoon,inlet,t)
@@ -371,6 +426,7 @@ export function makeLagoon({unpack,phaseTo,sound,reduce,fade,returnToBay,openInf
    fov=expand(56,.7)
   }else if(['wind','gift','give'].includes(at)){
    pose=balcony;fov=close
+   if(at!=='wind'&&wind<1)wind=reduce.matches?1:Math.min(1,wind+dt*1.35)
    if(at==='give'&&audition>=0&&time>=audition){
     for(const b of $('tune').children)b.classList.remove('playing')
     if(beat<3){
@@ -391,6 +447,7 @@ export function makeLagoon({unpack,phaseTo,sound,reduce,fade,returnToBay,openInf
   haven.lotus.root.rotation.y=spin+(reduce.matches?0:(wind-1)*Math.PI*2)
   haven.lotus.update(time,wind,reduce.matches)
   if(bells.root.visible)bells.update(time,reduce.matches,hover)
+  if(duet.active)lights.update(time,reduce.matches)
   c.position.fromArray(pose)
   c.rotation.set(pose[4],pose[3],0,'YXZ')
   c.fov=fov;c.updateProjectionMatrix();c.updateMatrixWorld()
@@ -398,7 +455,7 @@ export function makeLagoon({unpack,phaseTo,sound,reduce,fade,returnToBay,openInf
  function tick(dt){
   time+=dt;age+=dt
   if(at==='crossing'){
-   if(!ready||age<(reduce.matches?0:.87))return
+   if(!ready||age<(reduce.matches||quick?0:.87))return
    arrive()
   }
   if(!firstFrame&&dt>.046)slow++
@@ -409,5 +466,5 @@ export function makeLagoon({unpack,phaseTo,sound,reduce,fade,returnToBay,openInf
   lens.prepare(true,t);world.draw(t)
   firstFrame=false
  }
- return {enter,reset,clear,tick,key,keyup,get active(){return active},get gameSeed(){return gameSeed}}
+ return {enter,reset,clear,tick,key,keyup,direct,get playing(){return duet.active},get voices(){return duet.voices},get quick(){return quick},get active(){return active},get gameSeed(){return gameSeed}}
 }

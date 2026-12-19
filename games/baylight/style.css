@@ -192,9 +192,88 @@ body:not([data-phase=seek]) #invitation{display:none}
 
 /* A creator can resume a later step with the same tide or gift. */
 .promptRow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:16px 0 9px;font-size:14px;font-weight:700}
-#progress{font:600 14px Manrope,sans-serif;border-radius:8px;border:1px solid #88d9c688;background:#0c303a;color:var(--tide);padding:9px 12px;cursor:pointer}
+#progress,#duetMode{font:600 14px Manrope,sans-serif;border-radius:8px;border:1px solid #88d9c688;background:#0c303a;color:var(--tide);padding:9px 12px;cursor:pointer}
 #starter{border:1px solid #d5b27988;padding:11px 16px;border-radius:30px;font-weight:700;text-decoration:none}
 #starter:hover{background:#144142}
 #remix .handoff{font-size:13px;line-height:1.5}
-#progress:focus-visible,#starter:focus-visible{outline:2px solid var(--tide);outline-offset:3px}
+#progress:focus-visible,#duetMode:focus-visible,#starter:focus-visible{outline:2px solid var(--tide);outline-offset:3px}
 @media(max-width:540px){#starter{padding:10px 12px}}
+
+/* The player and a guest write a song across the three lanterns. */
+#duetName,#roundTag{color:var(--tide)}
+#duet p:not(.controls){font-size:14px;line-height:1.48}
+#duet textarea{margin-bottom:11px}
+#duet .choices{gap:8px}
+#duet .choices button{font-size:13px;padding:13px 16px}
+#duet label{display:block;font-weight:700;margin:17px 0 7px;font-size:14px}
+#reply{font:14px/1.45 Plex,monospace}
+#replyError{font-size:13px;color:#ffdc9b}
+#replyError:not(:empty){margin:0 0 10px}
+#playReply,#playOn{color:#092b31;background:var(--tide);border-color:transparent}
+#conduct,#playHere,#treeReply{color:var(--tide);border-color:#83f8ec8c}
+#playHere{font-size:13px;margin:4px 0;padding:12px 17px}
+#playReply:hover,#playOn:hover{background:#ccfff9}
+#roundTag,#rule{position:absolute;top:5.7%;left:50%;transform:translateX(-50%);padding:6px 13px;text-shadow:0 1px 5px #000;text-align:center;white-space:nowrap}
+#roundTag{font-size:12px;letter-spacing:.11em;border-radius:25px;background:#061729a8}
+body:not(:is([data-phase=gift],[data-phase=answer],[data-phase=call],[data-phase=compose],[data-phase=reward])) #roundTag{display:none}
+#rule{display:none}
+:is([data-phase=call],[data-phase=answer]) #score,[data-phase=answer] #rule{
+ display:flex;align-items:center;justify-content:center;gap:.5em;margin:0;left:50%;transform:translateX(-50%);
+ padding:0;letter-spacing:0;font:600 clamp(18px,3vh,26px)/1.2 Plex,monospace;color:var(--ivory);
+ top:17%;width:max-content;min-height:1.65em
+}
+[data-phase=answer] #rule{top:calc(17% + 1.65em)}
+:is([data-phase=call],[data-phase=answer]) #score span,#rule span{background:#0a2234de;display:grid;place-items:center;width:1.65em;height:1.65em}
+[data-phase=answer] #score span{border-radius:12px 12px 0 0}
+#rule span{border-radius:0 0 12px 12px}
+[data-phase=answer] #score .now,#rule .now{color:#061729;background:var(--honey);text-shadow:none}
+[data-phase=answer] #score .done,#rule .done{color:var(--tide);background:#0a4648ee}
+[data-phase=answer] #listen,[data-phase=compose] #branches,[data-phase=gift] #duetActions{display:flex;align-items:center;justify-content:center;gap:9px}
+.inside #voyage{gap:9px;flex-wrap:wrap;padding-inline:12px}
+#branches button{flex:1;max-width:250px;min-height:48px;line-height:1.25;overflow-wrap:anywhere}
+#branches button:nth-child(1){border-color:#83f8ec}
+#branches button:nth-child(2){border-color:#ffce7b}
+#branches button:nth-child(3){border-color:#f4aeff}
+:is([data-phase=compose],[data-phase=reward],[data-phase=gift]) :is(#goal,#guide){overflow-wrap:anywhere;max-width:min(92%,760px);margin-inline:auto;text-wrap:balance}
+[data-phase=gift] #guide{margin-top:6px}
+[data-phase=reward] #goal{font-style:italic}
+@media(max-width:740px){
+ #roundTag{top:14%;font-size:11px}
+ :is([data-phase=answer],[data-phase=call]) #score{top:22%}
+ [data-phase=answer] #rule{top:calc(22% + 1.65em)}
+ [data-phase=gift] #duetActions{width:100%}
+ #voyage #branches button{font-size:12px;padding:9px}
+ .inside #present{flex-wrap:wrap;justify-content:center}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #roundTag{top:2%}
+ #voyage #branches button{padding:8px 12px;min-height:34px}
+ :is([data-phase=answer],[data-phase=call]) #score{top:14%}
+ [data-phase=answer] #rule{top:calc(14% + 1.65em)}
+ .inside #voyage{gap:5px}
+ [data-phase=gift] #duetActions{width:auto}
+}
+[data-phase=reward] :is(#branches,#keepSong){display:flex;justify-content:center;gap:8px}
+[data-phase=reward] #branches button[aria-pressed=true]{background:#f7ecd8;color:#061823}
+[data-phase=reward] #goal{font-size:clamp(20px,2.1vw,34px)}
+[data-phase=reward] #view{cursor:default}
+[data-phase=reward] #roundTag{max-width:90%;white-space:normal;width:max-content}
+[data-phase=reward] #shade{background:linear-gradient(#01122596,transparent 30%,transparent 53%,#010b1df0)}
+@media(max-width:740px){
+ [data-phase=reward] #branches{width:100%}
+ [data-phase=reward] #goal{font-size:20px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ [data-phase=reward] #branches{width:auto}
+ [data-phase=reward] #goal{font-size:17px}
+}
+#duet .promptRow{margin:10px 0}
+#duet .promptRow label{margin:0}
+#duetMode{pointer-events:auto}
+#duetPrompt{font-size:13px}
+#duet #reply{font-size:16px}
+@media(max-width:445px){
+ #duet .choices button{font-size:12px;padding:12px}
+ #duet #duetMode{font-size:13px}
+}
+#callback{margin:0 0 10px;width:100%;padding:9px 11px;pointer-events:auto;border:1px solid #88d9c688;border-radius:8px;background:#061723;color:var(--ivory);font:500 16px Manrope,sans-serif;user-select:text}
