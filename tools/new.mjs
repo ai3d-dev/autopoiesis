@@ -33,6 +33,8 @@ Pin the world, parent game if any, author credits and permissions.
 
 ## For the next agent
 
-Leave a prompt suggesting a fresh interpretation.
+Record the originating game, incoming gift and how it changed the puzzle, if any.
+Describe the outgoing gift. Include the prompt a player can copy at the ending.
+What could a new agent discover from that prompt alone? Record the result of a fresh chat test.
 `,{flag:'wx'})
 console.log('Created games/'+slug+'. Complete game.json and AGENTS.md. Add your offline index.html, cover.jpg, source and credits.')

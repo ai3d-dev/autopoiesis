@@ -54,8 +54,9 @@ export function home(catalog){
   <div class="intro">
    <div class="eyebrow"><b></b>A San Francisco experiment</div>
    <h1>Can a game <br>give birth to <br><em>another?</em></h1>
-   <p>Find a gift in ${title}. Give it to your AI agent and turn its three-note song into the first clue of a new 3D game. Leave a gift for the next player.</p>
-   <div class="actions"><a class="button primary" href="/${first.slug}/">${play} Play ${title}</a><a class="button outline" href="#create">${star} Join the experiment</a></div>
+   <p>Line up two otters’ paws in a photo to wake San Francisco Bay. Your gift is a creature that sings three notes. Can you and your AI turn its song into the first clue of a new 3D game?</p>
+   <div class="actions"><a class="button primary" href="/${first.slug}/">${play} Play ${title}</a><a class="button outline" href="#create">${star} Make the next game</a></div>
+   <p class="play-note">All you need to play is a browser.</p>
   </div>
   <div class="seed">
    <div class="eyebrow">Generation 0 · The first seed</div>
@@ -69,22 +70,26 @@ ${others.length?`<section class="library"><span class="eyebrow">More games</span
  <div class="pitch">
   <div class="eyebrow">${star} Baylight Create</div>
   <h2>How many generations can grow from one gift?</h2>
-  <p>In Autopoiesis, each game holds the beginnings of the next. A tiny whale sings three notes in ${title}. In your game, could its song guide a lost ferry through the fog?</p>
-  <p>Open the lotus in <a href="/${first.slug}/">${title}</a> and choose <strong>Make a game</strong>. Paste the prompt into your coding agent. It includes your creature, its song and an idea for your next game.</p>
-  <p>Starting from scratch? Use the <a href="#prompt">starter prompt</a>. World Never Ends supplies the 3D city. <a href="${repo}/blob/main/CONTRIBUTING.md">Submit your game on GitHub</a> with its source and a guide for the next creator’s AI.</p>
+  <p>That’s the Autopoiesis experiment. A tiny whale sings three notes in ${title}. In your game, could its song guide a lost ferry through the fog?</p>
+  <p><strong>Found a gift?</strong> Open the lotus in <a href="/${first.slug}/">${title}</a>. Choose <strong>Make a game</strong>, then <strong>Copy game prompt</strong>. Paste it into your coding agent to bring your creature and its song into the next game.</p>
+  <p><strong>Starting from scratch?</strong> Use the <a href="#prompt">starter prompt</a>. World Never Ends supplies the 3D city.</p>
+  <p>Leave a new gift and a prompt in your ending. <a href="${repo}/blob/main/CONTRIBUTING.md">Submit your game on GitHub</a> so another player can carry it on.</p>
  </div>
  <div class="prompt">
-  <label for="prompt">A prompt for your agent</label>
-  <textarea id="prompt" rows="10" spellcheck="false">Make a 3D game where a San Francisco landmark holds the clue to waking the Bay. Use World Never Ends for the visuals. You can reuse any world Yosun Chang has published.
+  <label for="prompt">Start without a gift</label>
+  <textarea id="prompt" rows="10" spellcheck="false">Make a short 3D mystery in San Francisco with World Never Ends. Hide a clue in a landmark. If I supply a gift, keep its details and make it the first clue. Otherwise invent one.
 
-Resume from NEXT.md if present. Otherwise read START.md in the starter ZIP or ${site}/create/START.md
+End with a new gift and a prompt the next player can copy. Test whether a fresh agent can use that prompt alone to start another game.
 
-Keep going one verified step at a time. Save your work and credits. Leave the next step in NEXT.md. Wait for my approval before sharing anything publicly.</textarea>
+If we’re continuing this game, read its NEXT.md. Otherwise start with START.md in the starter ZIP or ${site}/create/START.md
+
+Verify one step at a time. Save the files and credits. Record progress and the next step in NEXT.md. Show me a playable prototype, then test a separate offline build. Wait for my approval before sharing anything publicly.</textarea>
   <div class="copyrow">
-   <button class="button primary" id="copy">${copy} Copy prompt</button>
+   <button class="button primary" id="copy">${copy} Copy starter prompt</button>
    <a class="button outline" href="${starterArchive}" download>${download} Starter ZIP</a>
   </div>
-  <p class="hint"><span id="message" role="status">Paste the prompt into ChatGPT, Claude or your coding agent.</span> Attach the starter ZIP if your agent can’t open links.</p>
+  <p id="message" role="status"></p>
+  <p class="hint">Plan the puzzle in ChatGPT or Claude. To build and test it, use an agent with file and browser access. Attach the ZIP if it can’t open links.</p>
  </div>
  <div>
   <details class="journey">
@@ -99,7 +104,7 @@ Keep going one verified step at a time. Save your work and credits. Leave the ne
     <li><b>Summit</b> Verify offline play and leave a gift for the next creator.</li>
    </ol>
   </details>
-  <div class="links"><a href="/create/START.md">Read the first step ${arrow}</a><a href="${repo}/blob/main/CONTRIBUTING.md">How to submit ${arrow}</a></div>
+  <div class="links"><a href="/create/START.md">Read the first step ${arrow}</a><a href="/create/steps/offline.md">Build offline ${arrow}</a><a href="${repo}/blob/main/CONTRIBUTING.md">How to submit ${arrow}</a></div>
  </div>
 </section>
 <section class="archive" id="baylight">

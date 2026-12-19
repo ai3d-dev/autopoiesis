@@ -31,7 +31,8 @@ test('only reviewed Create files are reachable and all source is inert',async()=
   assert.equal(await res.text(),path)
   assert.equal(res.headers.get('access-control-allow-origin'),'*')
   assert.equal(res.headers.get('x-content-type-options'),'nosniff')
-  assert.equal(res.headers.get('content-type'),file.endsWith('.jpg')?'image/jpeg':'text/plain; charset=utf-8')
+  const media={'Embarcadero.jpg':'image/jpeg','vendor/sf.json.gz':'application/octet-stream'}
+  assert.equal(res.headers.get('content-type'),media[file]||'text/plain; charset=utf-8')
   if(!file.endsWith('.md'))continue
   const guide=readFileSync(new URL('..'+path,import.meta.url),'utf8')
   for(const [,link] of guide.matchAll(/\]\(([^)]+)\)/g)){
