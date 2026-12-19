@@ -1,0 +1,23 @@
+{
+  "name": "baylight",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A World Never Ends puzzle about perspective and projection on the San Francisco waterfront.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "5.3.2",
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.66.0"
+  }
+}

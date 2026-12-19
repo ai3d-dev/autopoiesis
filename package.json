@@ -1,0 +1,13 @@
+{
+  "name": "autopoiesis",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=24"},
+  "scripts": {
+    "test": "node --test tools/*.test.mjs",
+    "validate": "node tools/validate.mjs",
+    "build": "node tools/build.mjs",
+    "new": "node tools/new.mjs"
+  }
+}

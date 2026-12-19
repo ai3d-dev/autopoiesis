@@ -1,0 +1,17 @@
+{
+  "name": "worldneverends-autopoiesis",
+  "main": "site/worker.mjs",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "upload_source_maps": false,
+  "observability": { "enabled": false },
+  "routes": [{"pattern":"autopoiesis.worldneverends.com","custom_domain":true}],
+  "assets": {
+    "directory": "./.release",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "not_found_handling": "none",
+    "run_worker_first": true
+  }
+}

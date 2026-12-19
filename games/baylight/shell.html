@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:">
+<title>Baylight · World Never Ends</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Manrope;src:url(data:font/woff2;base64,__SANS__);font-weight:200 800}
+@font-face{font-family:Plex;src:url(data:font/woff2;base64,__MONO__)}
+/*style*/
+</style>
+</head>
+<body data-phase="loading">
+<canvas id="view" aria-label="Move the camera with the arrow keys or by dragging. Use Space for the shutter." tabindex="0"></canvas>
+<div id="shade"></div>
+<div id="loading"><div class="name">Baylight</div><p id="status" role="status">Building San Francisco…</p></div>
+<div id="hud">
+<header>
+ <div class="brand"><span class="name">Baylight</span><span class="divider"></span><span class="tiny place">Ferry Building<br>San Francisco</span></div>
+ <div class="tools">
+ <button id="sound" class="round" aria-label="Mute sound" title="Sound (M)"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="waves" d="M16 9q3 3 0 6M19 6q6 6 0 12"/><path id="mute" d="M16 9l6 6m-6 0 6-6"/></svg></button>
+ <button id="help" class="round" aria-label="How to play" title="How to play">?</button>
+ </div>
+</header>
+<div id="finder"><i></i><i></i><i></i><i></i></div>
+<div id="steps" class="tiny"><span id="stage">01 &nbsp; / &nbsp; 03</span><span id="stepName">The keepers</span></div>
+<footer>
+ <div id="sealMeter" aria-label="Roots awakened"><i></i><i></i><i></i></div>
+ <div id="goal" role="status">Join the two halves of the pearl</div>
+ <div id="guide">Drag the camera or use the arrow keys</div>
+ <button id="shutter" aria-label="Take photograph" title="Shutter (Space)"><span></span></button>
+ <div id="end"><button id="replay">Play again</button><button id="compare" title="Hold to lower the lens">Hold to compare</button><button id="create">Remix Baylight</button></div>
+</footer>
+</div>
+<div id="flash"></div>
+<dialog id="info">
+<button id="close" class="round" aria-label="Close">×</button>
+<nav class="tiny" aria-label="Explore Autopoiesis">
+ <a target="_blank" rel="noopener noreferrer" href="https://autopoiesis.worldneverends.com/">Autopoiesis ↗</a>
+ <a target="_blank" rel="noopener noreferrer" href="https://autopoiesis.worldneverends.com/games/baylight/AGENTS.md">Agent guide ↗</a>
+</nav>
+<div id="how"><h2>A trick of perspective</h2>
+<p>Two bronze otters guard a broken pearl. They stand at different distances. Move your camera until their paws meet in the viewfinder, then press the shutter.</p><p>Sweep the light over the Ferry Building. Hold it where the roots glow. Follow the pulse through the stone to wake the city under the Bay.</p>
+<p class="controls">Drag or arrow keys to move · Space to shoot<br>M to mute · R to restart · Esc to close</p>
+<div class="choices"><button id="restart">Start over</button><button id="remixFromHelp">Remix Baylight</button></div></div>
+<div id="remix" hidden><h2>Make another mystery</h2>
+<p>Give your coding agent this prompt and change the secret you want the Bay to keep.</p>
+<textarea readonly id="prompt" aria-label="Game remix prompt" rows="6">Read the contribution guide at https://github.com/ai3d-dev/autopoiesis and games/baylight/AGENTS.md. Make a new, separately named 3D game in this collection. What if the Ferry Building clock kept time for the tides? Invent a tactile object that lets a player change the tide, one clever spatial puzzle and a living secret revealed by light. Keep the city’s source credit and revision. Build the game for offline play, test it with mouse and touch, then show me the preview and prepare the files for a GitHub pull request. Wait for my approval to publish.</textarea>
+<div class="choices"><button id="copy" data-field="prompt">Copy game prompt</button>
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/ai3d-dev/autopoiesis/tree/main/games/baylight">Game source ↗</a></div>
+<details id="curiosity">
+ <summary>Create a 3D keepsake instead</summary>
+ <p>Use this prompt with a World Never Ends connection in Claude or ChatGPT to make a separate private draft.</p>
+ <textarea readonly id="artifactPrompt" aria-label="3D keepsake prompt" rows="5">Use WorldNeverEnds MCP to inspect San Francisco at 1,3, revision edb277d6bf55faee8e2ca513f1fe712166a32ce5. Create a new private tabletop world at a vacant coordinate inspired by the Ferry Building. Sculpt two brass sea creatures on patinated plinths, one twice as far from the camera and twice as large. Each holds half of a glowing pearl. Set one camera view where the two halves meet in projection and a second that reveals the trick. Verify the sightlines. Save the private draft and show me the preview. Keep it unpublished.</textarea>
+ <div class="choices"><button id="copyArtifact" data-field="artifactPrompt">Copy 3D prompt</button>
+ <a target="_blank" rel="noopener noreferrer" href="https://worldneverends.com/?studio=connect">Connect AI ↗</a></div>
+</details></div>
+<p class="credits"><a href="https://worldneverends.com/go/1,3?rev=edb277d6bf55faee8e2ca513f1fe712166a32ce5" target="_blank" rel="noopener noreferrer">San Francisco • Ferry Building to Golden Gate</a> by Yosun Chang with OpenAI Codex, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Adapted with new sculptures, lighting and architecture. Built with Sculta and World Never Ends.</p>
+</dialog>
+<script id="notices" type="text/plain">__NOTICES__</script>
+<script id="scene" type="application/octet-stream">__ASSET__</script>
+<script>/*script*/</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+// Assemble a static release from one reviewed commit. Game packages are
+// read as files. No game build, script or hook runs during publication.
+import {execFileSync} from 'node:child_process'
+import {readFileSync,writeFileSync,mkdirSync,readdirSync,rmSync,statSync,copyFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+import {resolve,dirname} from 'node:path'
+import {validateGame} from './validate.mjs'
+import {home,player} from '../site/home.mjs'
+process.chdir(resolve(import.meta.dirname,'..'))
+const git=(...a)=>execFileSync('git',a,{encoding:'utf8'}).trim()
+const rev=git('rev-parse','HEAD')
+if(git('status','--porcelain','--untracked-files=all','--','games'))throw Error('Commit and review the exact game files before building the archive.')
+const site='https://autopoiesis.worldneverends.com'
+const repo='https://github.com/ai3d-dev/autopoiesis'
+const root=resolve('.release')
+rmSync(root,{recursive:true,force:true})
+function destination(path){
+ const output=resolve(root,path)
+ if(!output.startsWith(root+'/'))throw Error('Invalid path')
+ mkdirSync(dirname(output),{recursive:true})
+ return output
+}
+const save=(path,data)=>writeFileSync(destination(path),data)
+const copy=(path,source=path)=>copyFileSync(source,destination(path))
+const digest=path=>createHash('sha256').update(readFileSync(path)).digest('hex')
+const slugs=readdirSync('games').sort()
+if(!slugs.includes('baylight'))throw Error('The featured game is required.')
+slugs.splice(slugs.indexOf('baylight'),1);slugs.unshift('baylight')
+const games=slugs.map(slug=>{
+ const dir='games/'+slug
+ const entry=validateGame(dir)
+ const revision=git('log','-1','--format=%H','--',dir)
+ if(!/^[0-9a-f]{40}$/.test(revision))throw Error('Missing commit for '+slug)
+ if(entry.parent){
+  const {slug:from,rev:at}=entry.parent
+  git('merge-base','--is-ancestor',at,rev)
+  git('cat-file','-e',at+':games/'+from+'/game.json')
+ }
+ for(const file of ['AGENTS.md','game.json','cover.jpg'])copy(dir+'/'+file)
+ copy('frames/'+slug+'.html',dir+'/index.html')
+ const zip=destination('downloads/'+slug+'.zip')
+ execFileSync('git',['archive','--format=zip','--prefix='+slug+'/','-o',zip,revision+':'+dir])
+ if(statSync(zip).size>25*1024**2)throw Error('Archive is too large.')
+ const record={...entry,revision,play:site+'/'+slug+'/',agent:site+'/'+dir+'/AGENTS.md',
+  manifest:site+'/'+dir+'/game.json',cover:site+'/'+dir+'/cover.jpg',source:repo+'/tree/'+revision+'/'+dir,
+  download:site+'/downloads/'+slug+'.html',archive:site+'/downloads/'+slug+'.zip',
+  sha256:{game:digest(dir+'/index.html'),archive:digest(zip)}}
+ save('players/'+slug+'.html',player(record))
+ return record
+})
+for(const file of ['AGENTS.md','CONTRIBUTING.md','llms.txt','game.schema.json'])copy(file)
+for(const file of ['seed.svg','keepers.jpg','manrope.woff2','manrope-license.txt','site.css','home.js'])copy('assets/'+file,'site/assets/'+file)
+save('index.html',home(games))
+save('games.json',JSON.stringify({version:1,title:'Autopoiesis',revision:rev,agent:site+'/AGENTS.md',repository:repo,games},null,2)+'\n')
+save('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+[site+'/',...games.map(g=>g.play)].map(url=>'<url><loc>'+url+'</loc></url>').join('')+'</urlset>')
+save('robots.txt','User-agent: *\nAllow: /\nDisallow: /frames/\nSitemap: '+site+'/sitemap.xml\n')
+console.log('Release',rev,slugs.join(', '))

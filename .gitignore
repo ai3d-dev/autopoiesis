@@ -1,0 +1,7 @@
+node_modules/
+.release/
+.wrangler/
+.DS_Store
+.env*
+.dev.vars*
+test-results/

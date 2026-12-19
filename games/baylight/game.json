@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "slug": "baylight",
+  "title": "Baylight",
+  "description": "Two bronze otters guard a broken pearl. Bring their paws together through your camera and wake the roots beneath the Ferry Building.",
+  "controls": "Drag or use the arrow keys to align the pearl. Press Space to take the photograph. Rest the light on three sprouts. Hold Space after the reveal to compare worlds.",
+  "credit": "Yosun Chang with OpenAI Codex. Adapted from San Francisco • Ferry Building to Golden Gate by Yosun Chang with OpenAI Codex.",
+  "rights": "The San Francisco world is CC BY 4.0. Its camera and lighting were adapted and original sculptures, games and marine life added. Preserve the source credits and upstream notices. This entry is published for play, study and inspiration. The renderer and third-party components retain their own terms.",
+  "world": {
+    "coord": "1,3",
+    "rev": "edb277d6bf55faee8e2ca513f1fe712166a32ce5"
+  },
+  "citation": {
+    "authors": ["Yosun Chang"],
+    "ai": [
+      {
+        "name": "OpenAI Codex",
+        "model": "gpt-6.3-astra",
+        "role": "Designed and implemented the original Baylight perspective puzzle, projection lighting and living waterfront reveal.",
+        "totalTokens": 8791011
+      }
+    ],
+    "year": 2026
+  },
+  "parent": null
+}

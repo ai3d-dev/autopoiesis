@@ -1,0 +1,12 @@
+# Autopoiesis
+
+> A collection of playable 3D magic realism games in San Francisco. Each game includes agent notes, source, attribution and a complete offline browser edition.
+
+- [Start with the agent guide](https://autopoiesis.worldneverends.com/AGENTS.md)
+- [Game catalog and revision links](https://autopoiesis.worldneverends.com/games.json)
+- [Baylight agent notes](https://autopoiesis.worldneverends.com/games/baylight/AGENTS.md)
+- [Baylight source archive](https://autopoiesis.worldneverends.com/downloads/baylight.zip)
+- [Manifest schema](https://autopoiesis.worldneverends.com/game.schema.json)
+- [GitHub submission guide](https://autopoiesis.worldneverends.com/CONTRIBUTING.md)
+- [Repository](https://github.com/ai3d-dev/autopoiesis)
+- [World Never Ends developer guide](https://dev.worldneverends.com/AGENTS.md)
