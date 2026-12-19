@@ -3,7 +3,7 @@
 export const projectionArt=`
  uniform vec3 artColors[3];
  uniform vec3 artLayers[3];
- uniform vec3 artTouch;
+ uniform vec3 artTouch,artPulse;
 
  vec3 artLinear(vec3 c){
   vec3 light=c*(c*(.305306*c+.682171)+.012523);
@@ -144,6 +144,13 @@ export const projectionArt=`
   float rays=artLine(radius-4.28,.84,px)*petal*petal;
   light*=.07+.93*smoothstep(3.15,3.66,radius);
   light+=mix(silk,glint,orbit)*(1.62*rim+(.67+orbit)*corona+.59*rays);
+  // The light thrown by a meeting of two strokes hits the stone.
+  if(artPulse.z<3.){
+   float age=artPulse.z;
+   float d=distance(p,artPulse.xy)-age*43.;
+   float ring=artLine(d,1.7+age,px)+.62*artLine(d+7.,.75,px);
+   light+=(silk+glint)*ring*(1.-smoothstep(.0,3.,age));
+  }
   return light;
  }
 `

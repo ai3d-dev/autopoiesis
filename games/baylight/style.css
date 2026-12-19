@@ -340,3 +340,14 @@ body[data-phase=projection] :is(#help,#steps,#finder,footer,#back,#invitation,#r
  #artDuet,#artBack{padding:10px;font-size:12px}
 }
 @media(max-width:349px){[data-phase=projection] .brand{display:none}}
+
+[data-phase=projection] #view{cursor:crosshair}
+#artHandoff h2{margin-top:0}
+#artInvite{font:13px/1.55 Plex,monospace}
+#artTitle,#artCue{pointer-events:none}
+#art{pointer-events:none}
+#artButtons button,#artWord{pointer-events:auto}
+#artButtons :is(#artPass,#artSend){color:#0b2330;background:var(--honey)}
+@media(max-width:390px){
+ #artButtons button{padding-inline:7px;font-size:11px}
+}

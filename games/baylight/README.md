@@ -17,11 +17,13 @@ Press M to mute or R to restart. Try a different first sprout to see another tid
 
 ## Paint the Ferry Building
 
-[Open the projection](https://autopoiesis.worldneverends.com/frames/baylight.html#projection) or choose **Paint the Ferry Building** in Help at the start. For an agent turn, ask “Play Baylight projection art with me using World Never Ends. I stole the sunset. What did you steal?” Bring a word, a place or an image to chat. The agent composes a short light score. You can also open **Edit score** and write your own.
+[Draw with light](https://autopoiesis.worldneverends.com/frames/baylight.html#projection) or choose **Paint the Ferry Building** in Help at the start. Try drawing the other wing. Or turn it into something I never imagined. The gold stroke is yours. Mint belongs to your partner. Cross their stroke for a chord and a wave of light on the stone.
 
-Drag across the façade. Type “slow fire” or “ocean stars” to preview changes. **Keep** plays three notes and makes your change the starting point for another. **Undo** takes back a preview or the last change. Your words act as local controls for color, pattern, rhythm and phase. This works offline. With reduced motion enabled, choose **Play** to start the animation.
+1. **Drag** with a finger or mouse. Your height on the tower changes the pitch. A comet follows each line you leave behind. With reduced motion enabled, choose **Play** for animation. Preview a change by typing “ocean stars” or “slow fire”. **Keep** sets it and **Undo** takes back your last change.
+2. **Pass the brush**. In a chat that supports the embedded World Never Ends app, review the drawing and choose whether to send it. A standalone copy gives you a self-contained invitation to paste into your chat. To start with your own partner’s unfinished drawing, ask “Draw with me on Baylight using World Never Ends projection art.”
+3. See what your partner makes of your stroke. Their reply opens a fresh drawing with your lines still in place. Without the tool, put the score they send in **Edit score** and choose **Project**. The drawing holds four lines at a time, so the newest strokes gradually take the place of older ones. There is no shared server session. Anyone with a link can see that version of the work.
 
-**Duet** carries the notes into a musical gift. The first color picks the animal, and each pattern gives you a beat. From an ordinary duet invitation choose **Turn this gift into projection art** to bring the tune back to the waterfront. **Back** keeps the old gift. **Duet** uses the new one.
+**Duet** takes the pattern and the shape of your latest stroke into a musical gift. From a duet invitation choose **Turn this gift into projection art** to bring the tune back to the waterfront. **Back** keeps your gift intact.
 
 ## Play a duet
 
@@ -65,6 +67,7 @@ The build verifies both scenes and their browser runtimes, then replaces `index.
 | [bronze.js](bronze.js), [plinth.js](plinth.js) | Chased bronze, opalescent pearl halves, breaking waves and stone piers with gold kelp |
 | [waterfront.js](waterfront.js) | Opening photograph’s clock lights, illuminated windows, and wet pavement |
 | [projection.js](projection.js), [projection-play.js](projection-play.js), [projection-art.js](projection-art.js) | Light score, local replies and projected shader patterns |
+| [light-ink.js](light-ink.js), [light-brush.js](light-brush.js), [light-score.js](light-score.js) | Calligraphic strokes, contact between the two hands and a portable drawing |
 | [app-turn.js](app-turn.js) | Plain-text turns and deliberate returns to a host widget |
 | [light.js](light.js) | Projector, receiver masks, growing roots, light pulses and aiming |
 | [tree.js](tree.js), [whale.js](whale.js), [estuary.js](estuary.js) | The rigid landing of the lagoon tree, swimming whale, jellyfish, hanging flowers and drifting plankton |

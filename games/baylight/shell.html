@@ -67,25 +67,33 @@
  <div id="artCue" role="status"></div>
  <div id="artForm">
   <span id="artInks" aria-hidden="true"><i></i><i></i><i></i></span>
-  <input id="artWord" maxlength="80" autocomplete="off" aria-label="Change the light with a word" placeholder="Write into the light…" />
+  <input id="artWord" maxlength="80" autocomplete="off" aria-label="Change the light with a word" placeholder="Try “slow fire”…" />
   <button class="gold" id="artKeep" type="button">Keep</button>
  </div>
  <div id="artButtons">
   <button id="artUndo">Undo</button>
   <button id="artPause">Pause</button>
   <button id="artEdit">Edit score</button>
-  <button id="artSend" hidden>Review in chat</button>
+  <button class="gold" id="artPass">Pass the brush</button>
+  <button class="gold" id="artSend" hidden>Pass the brush</button>
  </div>
 </section>
+<dialog id="artHandoff" aria-labelledby="brushHead">
+ <h2 id="brushHead">Pass the brush</h2>
+ <p>Send this to your agent. It includes the drawing, so your partner can add a stroke of their own.</p>
+ <textarea id="artInvite" rows="6" readonly aria-label="Invitation with drawing"></textarea>
+ <div class="choices"><button class="gold" id="artCopy">Copy for my agent</button><button id="artStay">Keep drawing</button></div>
+ <p class="controls">Anyone with the score can see your marks. The latest four strokes travel together. Nothing is sent automatically.</p>
+</dialog>
 <dialog id="artEditor" aria-labelledby="artHead">
  <h2 id="artHead">Write a light score</h2>
  <p>Ask your agent to play Baylight projection art with World Never Ends. Or change the lines yourself. Each pattern gives the duet one note. The first color picks the creature. Choose Duet to hear your gift and play it forward.</p>
- <textarea id="artScore" rows="6" spellcheck="false" aria-label="Light score" maxlength="512"></textarea>
+ <textarea id="artScore" rows="6" spellcheck="false" aria-label="Light score" maxlength="1400"></textarea>
  <p id="artError" role="alert"></p>
  <div class="choices"><button id="artApply" class="gold">Project</button><button id="artShare">Copy link</button><button id="artCancel">Cancel</button></div>
  <textarea hidden readonly id="artLink" aria-label="Select and copy projection link"></textarea>
  <p class="controls">The link carries this score. Anyone with it can read and remix it.</p>
- <p>Title up to 42 characters, three colors and speed 0.1–2. Mix up to three patterns from rings, plasma, ribbons, stars and spiral. Give each a count (2–16) and a starting angle (0–360°).</p>
+ <p>Title up to 42 characters, three colors and speed 0.1–2. Mix up to three patterns from rings, plasma, ribbons, stars and spiral. Give each a count (2–16) and a starting angle (0–360°). Add a cue, then up to four lines beginning with player or partner and 2–24 x,y pairs in metres. X runs from −98 to 98 and y from 0 to 76.</p>
  <pre>title Fog in a bottle
 palette #1334ff #34ffd1 #ff8292
 speed 0.7

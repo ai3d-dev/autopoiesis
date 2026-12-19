@@ -131,7 +131,7 @@ export function lighthouse(world,source){
  const {mask,features}=exportProjectionMaps(world,source.recipe,{frame,width:1536,height:588,...panel.mapping})
  const marks=[0,1,2].map(sprout)
  const vectors=()=>({value:marks.map(()=>new T.Vector3())})
- const u={artActive:{value:0},artTouch:{value:new T.Vector3()},artLayers:vectors(),artColors:vectors(),
+ const u={artPulse:{value:new T.Vector3(0,0,4)},artActive:{value:0},artTouch:{value:new T.Vector3()},artLayers:vectors(),artColors:vectors(),
   occlusion:{value:new T.CanvasTexture(mask)},stone:{value:new T.CanvasTexture(features)},veins:{value:sapwood()},
   spot:{value:new T.Vector2()},t:{value:0},dawn:{value:0},lightLevel:{value:1},roots:{value:marks.map(m=>m.pulse)}}
  const wall=new T.Mesh(new T.PlaneGeometry(...[frame.right,frame.up].map(v=>Math.hypot(...v))),new T.ShaderMaterial({
