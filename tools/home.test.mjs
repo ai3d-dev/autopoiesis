@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {home,player} from '../site/home.mjs'
+import {home,player,watchPage} from '../site/home.mjs'
 import {starterArchive} from '../site/create.mjs'
 
 const game={slug:'baylight',title:'Baylight',description:'A story',credit:'Author',world:{rev:'a'.repeat(40)}}
@@ -25,7 +25,7 @@ test('Autopoiesis introduces the experiment and connects play, gifts and creatio
 
 test('the hero links to an inline, captioned demo and the projection canvas',()=>{
  const html=home([game])
- assert.match(html.match(/<section class="stage"[\s\S]*?<\/section>/)[0],/href="#demo">.*Watch demo/)
+ assert.match(html.match(/<section class="stage"[\s\S]*?<\/section>/)[0],/href="\/watch\/pass-the-brush\/" data-section="demo">.*Watch demo/)
  const demo=html.match(/<section [^>]*id="demo"[\s\S]*?<\/section>/)[0]
  assert.match(demo,/<h2 id="demo-title">Pass the Brush<\/h2>/)
  const video=demo.match(/<video [^>]+>/)[0]
@@ -48,7 +48,7 @@ test('the hero links to an inline, captioned demo and the projection canvas',()=
 
 test('Pride Lights has its own player, transcript and playable gift from the film',()=>{
  const html=home([game])
- assert.match(html.match(/<section class="stage"[\s\S]*?<\/section>/)[0],/class="watch" href="#pride-lights">.*Pride Lights/)
+ assert.match(html.match(/<section class="stage"[\s\S]*?<\/section>/)[0],/class="watch" href="\/watch\/pride-lights\/" data-section="pride-lights">.*Pride Lights/)
  const film=html.match(/<section [^>]*id="pride-lights"[\s\S]*?<\/section>/)[0]
  assert.match(film,/<h2 id="pride-title">Pride Lights<\/h2>/)
  assert.match(film,/<video controls playsinline preload="none"[^>]+aria-labelledby="pride-title"[^>]+poster="\/assets\/pride-lights\.jpg" src="\/assets\/pride-lights\.mp4">/)
@@ -77,4 +77,47 @@ test('Create offers the same resumable prompt in the browser and repository, wit
 test('only the managed game can offer the starter download from inside the sandbox',()=>{
  assert.match(player(game),/sandbox="[^"]*allow-downloads/)
  assert.match(player({...game,slug:'other'}),/sandbox="allow-scripts"/)
+})
+
+test('shared pages include complete, distinct social cards without running JavaScript',()=>{
+ const site='https://autopoiesis.worldneverends.com'
+ for(const [path,id,html] of [
+  ['/','autopoiesis',home([game])],
+  ['/baylight/','baylight',player(game)],
+  ['/watch/pass-the-brush/','pass-the-brush',watchPage(game,'pass-the-brush')],
+  ['/watch/pride-lights/','pride-lights',watchPage(game,'pride-lights')]
+ ]){
+  const head=html.split('</head>')[0]
+  const entries=[...head.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]+)">/g)]
+  const meta=Object.fromEntries(entries.map(([,key,value])=>[key,value]))
+  assert.equal(Object.keys(meta).length,entries.length)
+  assert.ok(head.includes('<link rel="canonical" href="'+site+path+'">'))
+  assert.equal(meta['og:url'],site+path)
+  assert.equal(meta['og:image'],site+'/assets/share/'+id+'.jpg')
+  assert.equal(meta['og:image:type'],'image/jpeg')
+  assert.equal(meta['og:image:width'],'1200')
+  assert.equal(meta['og:image:height'],'630')
+  assert.equal(meta['twitter:card'],'summary_large_image')
+  for(const key of ['title','description','image','image:alt']){
+   assert.ok(meta['og:'+key])
+   assert.equal(meta['twitter:'+key],meta['og:'+key])
+  }
+  const jpeg=readFileSync(new URL('../site/assets/share/'+id+'.jpg',import.meta.url))
+  assert.equal(jpeg.readUInt16BE(0),0xffd8)
+  assert.ok(jpeg.length<500000)
+  if(path.startsWith('/watch/')){
+   assert.equal(html.match(/<video /g).length,1)
+   assert.ok(html.includes('src="/assets/'+id+'.mp4"'))
+   assert.ok(html.includes('class="film-link" href="'+path+'"'))
+   assert.match(html,/href="\/frames\/baylight.html#(prompt=projection|duet=IRIS-03-212)/)
+  }
+ }
+})
+
+test('other games keep their own cover and escaped preview text',()=>{
+ const html=player({...game,slug:'sample',title:'A "B" & C',description:'<an example>'})
+ assert.match(html,/property="og:image" content="https:\/\/autopoiesis\.worldneverends\.com\/games\/sample\/cover\.jpg"/)
+ assert.doesNotMatch(html,/og:image:width/)
+ assert.match(html,/twitter:title" content="A &quot;B&quot; &amp; C/)
+ assert.match(html,/og:description" content="&lt;an example&gt;"/)
 })

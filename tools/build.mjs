@@ -5,14 +5,14 @@ import {readFileSync,writeFileSync,mkdirSync,readdirSync,rmSync,statSync,copyFil
 import {createHash} from 'node:crypto'
 import {resolve,dirname} from 'node:path'
 import {validateGame} from './validate.mjs'
-import {home,player} from '../site/home.mjs'
+import {home,player,watchPage} from '../site/home.mjs'
+import {site,filmPages,previewImages} from '../site/previews.mjs'
 import {starterArchive,starterFiles} from '../site/create.mjs'
 import {demoFiles} from '../site/demo.mjs'
 process.chdir(resolve(import.meta.dirname,'..'))
 const git=(...a)=>execFileSync('git',a,{encoding:'utf8'}).trim()
 const rev=git('rev-parse','HEAD')
 if(git('status','--porcelain','--untracked-files=all','--','games','create'))throw Error('Commit and review the game and starter files before building the archives.')
-const site='https://autopoiesis.worldneverends.com'
 const repo='https://github.com/ai3d-dev/autopoiesis'
 const root=resolve('.release')
 rmSync(root,{recursive:true,force:true})
@@ -76,7 +76,10 @@ for(const path of demoFiles.keys()){
  copy(path.slice(1),file)
 }
 save('index.html',home(games))
+for(const path of previewImages.values())copy(path.slice(1),'site'+path)
+for(const slug of filmPages.keys())save('watch/'+slug+'.html',watchPage(games[0],slug))
 save('games.json',JSON.stringify({version:1,title:'Autopoiesis',revision:rev,agent:site+'/AGENTS.md',repository:repo,starter,games},null,2)+'\n')
-save('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+[site+'/',...games.map(g=>g.play)].map(url=>'<url><loc>'+url+'</loc></url>').join('')+'</urlset>')
+const pages=[site+'/',...games.map(g=>g.play),...[...filmPages.values()].map(path=>site+path)]
+save('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+pages.map(url=>'<url><loc>'+url+'</loc></url>').join('')+'</urlset>')
 save('robots.txt','User-agent: *\nAllow: /\nDisallow: /frames/\nSitemap: '+site+'/sitemap.xml\n')
 console.log('Release',rev,slugs.join(', '))

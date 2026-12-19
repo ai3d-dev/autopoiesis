@@ -52,8 +52,14 @@ h1 em{font-weight:400;color:var(--sea)}
 .cycle li:not(:last-child):after{content:'';flex:1;height:9px;background:linear-gradient(90deg,#98f1dc26,#98f1dc9c);margin-left:calc(clamp(16px,4vw,86px) - 10px);clip-path:polygon(0 45%,calc(100% - 6px) 45%,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,calc(100% - 6px) 55%,0 55%)}
 .demo{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);align-items:center;gap:5vw;padding:min(9svh,9vw) var(--pad);background:radial-gradient(ellipse at 15% 50%,#123347,transparent 65%);border-bottom:1px solid var(--line)}
 .demo video{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:80svh;background:#000;border-radius:12px}
-.demo h2{font-size:clamp(44px,5vw,92px)}
+.demo :is(h1,h2){font-size:clamp(44px,5vw,92px);letter-spacing:-.05em;line-height:.95;margin:22px 0}
 .demo p{color:var(--dim)}
+.film-actions{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;margin-top:28px}
+.film-link,.other-film{min-height:42px;font-size:14px;font-weight:700;color:var(--sea)}
+.film-link:hover,.other-film:hover{color:var(--paper)}
+.film-link svg{width:16px}
+.screening .bar{border-bottom:1px solid var(--line)}
+.screening .demo{min-height:calc(100svh - 97px);border:0}
 #pride-lights{background:radial-gradient(ellipse at 80% 50%,#272446,transparent 68%)}
 @media(min-width:851px){
  #pride-lights{grid-template-columns:minmax(0,1fr) minmax(0,1.75fr)}
@@ -74,7 +80,7 @@ h2{font-size:clamp(52px,5.3vw,100px);margin:22px 0}
 .journey ol{padding-left:26px;margin:0 0 18px;color:var(--dim);font-size:14px}
 .journey li{margin:8px 0;padding-left:4px}
 .journey b{color:var(--paper);margin-right:4px}
-.archive .button,.demo .button{margin-top:28px}
+.archive .button{margin-top:28px}
 .prompt{grid-area:1/2/3/3;padding:clamp(24px,3vw,48px);background:#081823aa;border:1px solid #94e3d435;border-radius:18px}
 label{font-size:19px;font-weight:650}
 textarea{display:block;resize:vertical;width:100%;min-height:190px;field-sizing:content;margin:15px 0 23px;font:500 16px/1.65 Manrope,sans-serif;border:none;border-bottom:1px solid var(--line);background:transparent;color:var(--dim);padding:0 0 16px;scrollbar-width:thin}
@@ -98,7 +104,9 @@ iframe{display:block;width:100%;height:100%;border:none}
 .return:hover,.return:focus-visible{opacity:1;background:#123549}
 @media(max-width:850px){
  .create,.archive,.demo{grid-template-columns:1fr}.archive{gap:46px}.create p,.archive p,.demo p{max-width:100%}
- .demo{gap:28px}.demo h2{margin:14px 0}.demo .button{margin-top:20px}
+ .demo{gap:28px}.demo :is(h1,h2){margin:14px 0}.film-actions{margin-top:20px;gap:4px 16px}
+ .screening .demo{min-height:0;align-content:start;padding-top:var(--pad)}
+ .screening .bar{flex-wrap:wrap;gap:6px 12px}.other-film{font-size:13px}
  .prompt{grid-area:auto;margin-top:24px}
  .brand{font-size:30px}nav{gap:18px}
  .intro{max-width:55vw}.intro p{font-size:16px;max-width:24em}
