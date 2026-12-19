@@ -1,4 +1,4 @@
-import {answer,offspring,invitation,parseReply,scoreText,tree} from './duet.js'
+import {answer,offspring,invitation,isOpening,musicRequest,parseReply,scoreText,tree} from './duet.js'
 const $=id=>document.getElementById(id)
 const choices=[...$('branches').children]
 const shift={'+':'one higher','-':'one lower','=':'the same note'}
@@ -32,16 +32,29 @@ export function makeDuet({current,encode,decode,animals,enamels,openInfo,start,f
   $('copyDuet').textContent='Copy invitation'
  }
  $('duetMode').onchange=$('callback').oninput=updatePrompt
+ const reply=$('reply')
+ function checkTurn(){
+  const opening=isOpening(reply.value)
+  $('opening').hidden=!opening
+  $('playReply').textContent=opening?'Clear for music':'Play music'
+  $('replyError').textContent=''
+  if(!opening)$('musicHelp').open=false
+ }
+ reply.oninput=checkTurn
  function invite(){
   const gift=current(),code=encode(gift)
-  if(source!==code)$('reply').value=''
+  if(source!==code)reply.value=''
   source=code
-  $('duetLead').textContent=count?'Your partner gets to find out what you kept. Pick how you want to play, then copy the invitation into your chat.':'Can your agent guess your ending? Copy the invitation into your AI chat. Play one turn together, then bring back the reply.'
+  $('duetLead').textContent=count?'Choose your next turn. Copy the invitation into your chat to share what you kept.':'Can your agent guess your ending? Copy the invitation into your AI chat.'
+  reply.placeholder='Look for '+code+' followed by three lines of music.'
+  $('reminder').value=musicRequest(code)
+  $('copyReminder').textContent='Copy reminder'
+  $('musicHelp').open=false
+  checkTurn()
   $('callback').hidden=!count
   $('duetMode').options[1].disabled=!count
   updatePrompt()
   $('duetName').textContent=animals[gift.tide]+'  ·  '+code
-  $('replyError').textContent=''
   $('passSong').hidden=!paths
   $('passSong').open=false
   $('copySong').textContent='Copy duet'
@@ -62,10 +75,18 @@ export function makeDuet({current,encode,decode,animals,enamels,openInfo,start,f
   focus()
  }
  $('playReply').onclick=()=>{
-  const parsed=parseReply($('reply').value,decode)
+  if(!$('opening').hidden){
+   reply.value=''
+   checkTurn()
+   reply.focus()
+   return
+  }
+  const parsed=parseReply(reply.value,decode)
   if(!parsed){
-   $('replyError').textContent='Paste a gift code alone, or a code and three lines like +=- | Wake the fog | A whale appears.'
-   $('reply').focus()
+   $('replyError').textContent=reply.value.trim()?
+    'Check the gift code and all three music lines. If your partner missed one, use the reminder below.':
+    'Answer your partner in chat first. Then paste the lines starting with '+source+'.'
+   reply.focus()
    return
   }
   begin(parsed.gift,parsed.paths,parsed.guess)

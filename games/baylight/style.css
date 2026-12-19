@@ -207,6 +207,12 @@ body:not([data-phase=seek]) #invitation{display:none}
 #duet .choices button{font-size:13px;padding:13px 16px}
 #duet label{display:block;font-weight:700;margin:17px 0 7px;font-size:14px}
 #reply{font:14px/1.45 Plex,monospace}
+#duet #chatStep{margin:15px 0 0}
+#chatStep b,#opening b{color:var(--tide)}
+#duet label[for=reply]{margin-top:12px}
+#opening{border-left:2px solid var(--tide);padding:3px 12px;margin-bottom:12px;font-size:14px;line-height:1.5}
+#opening b{display:block}
+#musicHelp{font-size:13px;margin-top:13px}
 #replyError{font-size:13px;color:#ffdc9b}
 #replyError:not(:empty){margin:0 0 10px}
 #playReply,#playOn{color:#092b31;background:var(--tide);border-color:transparent}
