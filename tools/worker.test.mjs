@@ -64,6 +64,25 @@ test('the edge must preserve the reviewed HTML bytes',async()=>{
   assert.match((await request(path)).headers.get('cache-control'),/no-transform/)
  }
 })
+test('watch pages and preview artwork are public through their exact routes',async()=>{
+ for(const slug of ['pass-the-brush','pride-lights']){
+  for(const path of ['/watch/'+slug,'/watch/'+slug+'/']){
+   const res=await request(path)
+   assert.equal(await res.text(),'/watch/'+slug+'.html')
+   assert.match(res.headers.get('content-type'),/^text\/html/)
+   assert.match(res.headers.get('content-security-policy'),/media-src 'self'/)
+   assert.equal((await request(path,'HEAD')).body,null)
+  }
+ }
+ for(const slug of ['autopoiesis','baylight','pass-the-brush','pride-lights']){
+  const path='/assets/share/'+slug+'.jpg'
+  const res=await request(path)
+  assert.equal(await res.text(),path)
+  assert.equal(res.headers.get('content-type'),'image/jpeg')
+  assert.equal((await request(path,'HEAD')).body,null)
+ }
+ for(const path of ['/assets/share/unknown.jpg','/watch/other/','/watch/pride-lights.html'])assert.equal((await request(path)).status,404)
+})
 test('the site allows both films without exposing other media or changing game privileges',async()=>{
  assert.match((await request('/')).headers.get('content-security-policy'),/media-src 'self';/)
  assert.match((await request('/frames/baylight.html')).headers.get('content-security-policy'),/media-src data: blob:;/)

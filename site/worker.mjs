@@ -2,6 +2,14 @@
 // calls to GitHub. Only reviewed, explicitly packaged files are reachable.
 import {starterArchive,starterFiles} from './create.mjs'
 import {demoFiles} from './demo.mjs'
+import {filmPages,previewImages} from './previews.mjs'
+const artwork=new Set(previewImages.values())
+const screenings=new Map()
+for(const [slug,path] of filmPages){
+ const target='/watch/'+slug+'.html'
+ screenings.set(path,target)
+ screenings.set(path.slice(0,-1),target)
+}
 const basePolicy="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; "
 const sitePolicy=basePolicy+"script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; frame-src 'self'; frame-ancestors 'none'"
 const gamePolicy=basePolicy+"script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; "
@@ -69,6 +77,8 @@ export default {
   const embed=embeds.get(path)
   let target
   if(path==='/')target='/index.html'
+  else if(screenings.has(path))target=screenings.get(path)
+  else if(artwork.has(path))target=path
   else if(embed)target=embed
   else if(game)target='/players/'+game[1]+'.html'
   else if(download?.[2]==='html')target='/frames/'+download[1]+'.html'
@@ -76,7 +86,7 @@ export default {
   else return plain(404,'No such game or file.')
   const upstream=new Request(new URL(target,url),{method:request.method})
   const validator=request.headers.get('If-Range')
-  const mediaType=demoFiles.get(path)
+  const mediaType=artwork.has(path)?'image/jpeg':demoFiles.get(path)
   const range=mediaType==='video/mp4'&&request.method==='GET'&&
    request.headers.get('Range')?.match(/^bytes=(?!-$)(\d*)-(\d*)$/i)
   if(range&&!validator)upstream.headers.set('Range',range[0])
