@@ -20,3 +20,8 @@ test('a frame cannot inherit the archive origin or open arbitrary windows',async
  assert.doesNotMatch(frame,/allow-same-origin|allow-top-navigation|allow-popups/)
  assert.doesNotMatch((await request('/frames/baylight.html')).headers.get('content-security-policy'),/allow-same-origin/)
 })
+test('the edge must preserve the reviewed HTML bytes',async()=>{
+ for(const path of ['/','/baylight/','/frames/baylight.html','/downloads/baylight.html']) {
+  assert.match((await request(path)).headers.get('cache-control'),/no-transform/)
+ }
+})

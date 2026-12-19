@@ -33,7 +33,7 @@ export default {
   headers.set('Referrer-Policy','no-referrer')
   headers.set('X-Content-Type-Options','nosniff')
   headers.set('Permissions-Policy','camera=(), microphone=(), geolocation=(), payment=(), usb=()')
-  headers.set('Cache-Control','public, max-age=0, must-revalidate')
+  headers.set('Cache-Control','public, no-transform, max-age=0, must-revalidate')
   if(download){
    headers.set('Content-Disposition','attachment; filename="'+download[1]+'.'+download[2]+'"')
    headers.set('Content-Type',download[2]==='html'?'application/octet-stream':'application/zip')
